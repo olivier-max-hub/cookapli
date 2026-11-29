@@ -579,6 +579,12 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
 .voix-ok .hero .haveq{grid-template-columns:auto 1fr auto auto}
 .voix-ok .hero .haveq small{grid-column:1/4!important}
 .voix-ok .hero .haveq button[type=submit]{grid-column:4}
+/* 29/11 : la flèche dit où elle mène : « Mes réserves ➜ » */
+/* sur une 2e ligne, sous le champ (à la place du nombre de produits), pour laisser la place de taper */
+.voix-ok .hero .haveq,.hero .haveq{grid-template-columns:auto 1fr auto}
+.hero .haveq .micv{grid-column:3!important;grid-row:1!important}
+.hero .haveq button.go-res{grid-column:1/-1!important;grid-row:2!important;justify-self:end;width:auto!important;height:32px!important;margin:2px 0 5px;padding:0 14px!important;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:.92rem!important;font-weight:800}
+.hero .haveq{border-radius:24px!important;padding-bottom:0!important}
 </style>
 <script src="saison.js?v=2"></script>
 </head>
@@ -615,7 +621,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
           <label for="have-input" class="haveq-ill" aria-hidden="true">🥕</label>
           <input id="have-input" type="search" enterkeyhint="go" autocomplete="off" placeholder="J'ai… courgette, œufs, riz" aria-label="Ajoute ce que tu as dans tes réserves (sépare par des virgules)">
           <button type="button" class="micv" data-voix aria-label="Ajouter ou retirer des ingrédients à la voix">🎤</button>
-          <button type="submit" aria-label="Ouvrir mes réserves">➜</button>
+          <button type="submit" class="go-res" aria-label="Ouvrir Mes réserves"><span class="go-t">Mes réserves</span><span aria-hidden="true">➜</span></button>
           <small id="have-sub"></small><small id="have-start" hidden></small>
         </form>
     </section>
@@ -706,7 +712,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
 
 <footer class="gut">
   <p class="legal">Cookapli ne propose que des recettes réelles, testées en cuisine. Aucune recette n'est inventée.</p>
-  <p class="legal ver">Cookapli · version 111</p>
+  <p class="legal ver">Cookapli · version 112</p>
 </footer>
 
 <div class="sheet" id="pSheet" hidden>
@@ -767,7 +773,8 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
   // « J'ai… » : champ + raccourcis
   /* tuile Mes réserves : « Commence ici » si les réserves sont vides, sinon le nombre de produits */
   function majReserves(){var n=0;try{var f=JSON.parse(localStorage.getItem("friscan.fridge")||"[]");if(Array.isArray(f))n=f.length}catch(e){}
-    $("have-sub").textContent=n>0?n+(n>1?" produits":" produit")+" dans tes réserves":"";$("have-start").hidden=n>0}
+    /* 29/11 : le nombre de produits n'est plus affiché sous le champ (il ne comptait pas le placard) ; le bouton « Mes réserves » y mène */
+    $("have-sub").textContent="";$("have-start").hidden=true}
   majReserves();addEventListener("pageshow",majReserves);window.cookMajReserves=majReserves;
   var input=$("have-input");if(input){ /* champ « J'ai… » retiré de l'accueil le 16/11/2026 */
   function items(){return input.value.split(",").map(function(s){return s.trim()}).filter(Boolean)}
