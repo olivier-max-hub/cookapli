@@ -223,6 +223,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 
 <!-- Référentiel d'ingrédients partagé avec Friscan (même site) -->
 <script src="../friscan/data.js?v=24"></script>
+<script src="../friscan/qte.js?v=1"></script>
 <script src="budget.js?v=3"></script>
 <script src="../recettes/calories.js?v=10"></script>
 <script src="commentaire.js?v=6" data-mode="tete" data-header=".hdr .top" data-place="fin" data-context="Cookapli · Liste de courses" data-extra="Ta liste de courses reste sur ton téléphone." defer></script>
@@ -292,8 +293,11 @@ function addEntry({ name, ing = null, qty = '', src = '', manual = false }) {
   const label = manual && !qty ? name.charAt(0).toUpperCase() + name.slice(1) : (ing && IG[ing] ? IG[ing].n : name);
   const same = list.find(x => !x.done && (norm(x.name) === norm(label) || (!manual && !x.manual && ing && x.ing === ing)));
   if (same) {
-    if (qty && !same.qty.includes(qty)) same.qty.push(qty);
-    if (src && !same.src.includes(src)) same.src.push(src);
+    /* deux recettes qui demandent chacune « 200 g » : les deux quantités sont gardées ;
+       la même recette ajoutée deux fois ne compte qu'une fois */
+    const nouv = !src || !same.src.includes(src);
+    if (qty && nouv) same.qty.push(qty);
+    if (src && nouv) same.src.push(src);
     return same;
   }
   const it = { id: uid(), name: label, raw: name, ing, qty: qty ? [qty] : [], src: src ? [src] : [], done: false, added: Date.now(), manual };
@@ -323,7 +327,9 @@ function renderList() {
     return `<section class="rayon" style="border-top:6px solid ${r.c}">
       <h2 style="background:${r.c}33">${esc(r.n)}<small>${left ? left + ' à prendre' : 'tout est pris'}</small></h2>
       <ul class="items">${items.map(it => {
-        const det = [it.qty.filter(q => norm(q) !== norm(it.name)).join(' + '), it.src.length ? 'pour ' + it.src.join(', ') : '', it.raw && norm(it.raw) !== norm(it.name) && !it.qty.length ? it.raw : ''].filter(Boolean).join(' · ');
+        /* plusieurs recettes : le total additionné d'abord (« 400 g en tout : 200 g + 200 g ») */
+        const qs = it.qty.filter(q => norm(q) !== norm(it.name)), tot = qs.length > 1 && typeof qteSomme === 'function' ? qteSomme(qs, it.ing) : null;
+        const det = [(tot ? qteTxt(tot) + ' en tout : ' : '') + qs.join(' + '), it.src.length ? 'pour ' + it.src.join(', ') : '', it.raw && norm(it.raw) !== norm(it.name) && !it.qty.length ? it.raw : ''].filter(Boolean).join(' · ');
         return `<li class="item${it.done ? ' done' : ''}">
           <label><input type="checkbox" data-id="${it.id}" ${it.done ? 'checked' : ''} aria-label="${esc(it.name)} pris"><span class="e" aria-hidden="true">${emojiOf(it)}</span>
           <span class="txt"><b>${esc(it.name)}</b>${det ? `<small>${esc(det)}</small>` : ''}</span></label>
@@ -370,11 +376,22 @@ $('#b-clear').onclick = () => {
 };
 $('#b-ranger').onclick = () => {
   const taken = list.filter(x => x.done); if (!taken.length) return;
-  const f = fridge(), beforeF = f.slice(), beforeL = list.slice();
-  for (const it of taken.filter(x => !x.stocked)) f.unshift({ uid: uid(), name: it.ing ? IG[it.ing].n : it.name, ing: it.ing || null, other: !it.ing, added: Date.now() });
-  store.set('friscan.fridge', f);
+  const f = fridge(), beforeF = JSON.parse(JSON.stringify(f)), beforeL = list.slice();
+  const pc = placard(), plQ = store.get('friscan.placardQte', {}) || {}, beforeQ = JSON.parse(JSON.stringify(plQ));
+  /* 29/11 : les quantités de la liste (additionnées si plusieurs recettes) vont dans les réserves et s'ajoutent à ce qui y est déjà */
+  for (const it of taken.filter(x => !x.stocked)) {
+    const q = typeof qteSomme === 'function' ? qteSomme(it.qty, it.ing) : null;
+    if (it.ing && pc.includes(it.ing) && !f.some(p => p.ing === it.ing)) {            /* ingrédient du placard (farine, sucre…) */
+      if (q) { const o = plQ[it.ing] || {}; if (!qteAdd(o, q.qty, q.unit, it.ing)) { o.qty = q.qty; o.unit = q.unit; } plQ[it.ing] = o; }
+      continue;
+    }
+    const same = it.ing && f.find(p => p.ing === it.ing && !p.dlc);                 /* même ingrédient déjà en réserve, sans date */
+    if (same) { if (q && !qteAdd(same, q.qty, q.unit, it.ing) && same.qty == null) { same.qty = q.qty; same.unit = q.unit; } continue; }
+    f.unshift(Object.assign({ uid: uid(), name: it.ing ? IG[it.ing].n : it.name, ing: it.ing || null, other: !it.ing, added: Date.now() }, q ? { qty: q.qty, unit: q.unit } : {}));
+  }
+  store.set('friscan.fridge', f); store.set('friscan.placardQte', plQ);
   list = list.filter(x => !x.done); save(); renderList(); renderPresque();
-  toast(`${pl(taken.length, 'article rangé', 'articles rangés')} dans tes réserves`, () => { store.set('friscan.fridge', beforeF); list = beforeL; save(); renderList(); renderPresque(); });
+  toast(`${pl(taken.length, 'article rangé', 'articles rangés')} dans tes réserves`, () => { store.set('friscan.fridge', beforeF); store.set('friscan.placardQte', beforeQ); list = beforeL; save(); renderList(); renderPresque(); });
 };
 $('#b-copy').onclick = async () => {
   const groups = {};
