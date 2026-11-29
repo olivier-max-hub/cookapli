@@ -573,6 +573,12 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
 .hero .haveq{padding-right:6px!important}
 .hero .haveq small{grid-column:1/3!important;grid-row:2}
 .hero .haveq button{grid-column:3;grid-row:1/span 2;align-self:center}
+/* 29/11 : micro dans le champ « J'ai… » (voix.js de Friscan), sur l'accueil et chaque page de profil ; caché si le navigateur ne sait pas écouter */
+.haveq .micv{display:none;background:#f08a24!important}
+.voix-ok .haveq .micv{display:block}
+.voix-ok .hero .haveq{grid-template-columns:auto 1fr auto auto}
+.voix-ok .hero .haveq small{grid-column:1/4!important}
+.voix-ok .hero .haveq button[type=submit]{grid-column:4}
 </style>
 <script src="saison.js?v=2"></script>
 </head>
@@ -608,6 +614,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
       <form class="haveq" id="t-have" role="search" action="../friscan/#frigo">
           <label for="have-input" class="haveq-ill" aria-hidden="true">🥕</label>
           <input id="have-input" type="search" enterkeyhint="go" autocomplete="off" placeholder="J'ai… courgette, œufs, riz" aria-label="Ajoute ce que tu as dans tes réserves (sépare par des virgules)">
+          <button type="button" class="micv" data-voix aria-label="Ajouter ou retirer des ingrédients à la voix">🎤</button>
           <button type="submit" aria-label="Ouvrir mes réserves">➜</button>
           <small id="have-sub"></small><small id="have-start" hidden></small>
         </form>
@@ -699,7 +706,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
 
 <footer class="gut">
   <p class="legal">Cookapli ne propose que des recettes réelles, testées en cuisine. Aucune recette n'est inventée.</p>
-  <p class="legal ver">Cookapli · version 110</p>
+  <p class="legal ver">Cookapli · version 111</p>
 </footer>
 
 <div class="sheet" id="pSheet" hidden>
@@ -761,7 +768,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
   /* tuile Mes réserves : « Commence ici » si les réserves sont vides, sinon le nombre de produits */
   function majReserves(){var n=0;try{var f=JSON.parse(localStorage.getItem("friscan.fridge")||"[]");if(Array.isArray(f))n=f.length}catch(e){}
     $("have-sub").textContent=n>0?n+(n>1?" produits":" produit")+" dans tes réserves":"";$("have-start").hidden=n>0}
-  majReserves();addEventListener("pageshow",majReserves);
+  majReserves();addEventListener("pageshow",majReserves);window.cookMajReserves=majReserves;
   var input=$("have-input");if(input){ /* champ « J'ai… » retiré de l'accueil le 16/11/2026 */
   function items(){return input.value.split(",").map(function(s){return s.trim()}).filter(Boolean)}
   function syncChips(){var list=items().map(function(s){return s.toLowerCase()});
@@ -986,6 +993,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
   function toastAnn(m,annuler){var t=$("toast");t.innerHTML="";var sp=document.createElement("span");sp.textContent=m;t.appendChild(sp);
     if(annuler){var b=document.createElement("button");b.type="button";b.className="undo";b.textContent="Annuler";b.onclick=function(){annuler();t.classList.remove("on")};t.appendChild(b)}
     t.classList.remove("warn");t.classList.add("on");clearTimeout(toastAnn.t);toastAnn.t=setTimeout(function(){t.classList.remove("on")},6000)}
+  window.cookToast=toastAnn;
   $("pBtn").onclick=function(){ouvrir(false)};
   $("pClose").onclick=fermer;
   $("pSheet").addEventListener("click",function(e){if(e.target===$("pSheet"))fermer()});
@@ -1133,5 +1141,16 @@ maj();new MutationObserver(maj).observe(g,{subtree:true,attributes:true,attribut
 })();
 
 </script>
+<!-- 29/11 : ajout à la voix depuis l'accueil et les pages de profil (mêmes réserves que Friscan) -->
+<script src="../friscan/qte.js?v=2"></script>
+<script>
+window.VOIX_HOTE={
+  ecrire:function(S){try{localStorage.setItem("friscan.fridge",JSON.stringify(S.fr));localStorage.setItem("friscan.placard",JSON.stringify(S.pl));localStorage.setItem("friscan.placardQte",JSON.stringify(S.plQ))}catch(e){}
+    if(window.cookMajReserves)window.cookMajReserves()},
+  toast:function(m,u){if(window.cookToast)window.cookToast(m,u)},
+  guessIng:function(n){return window.cookGuess?window.cookGuess(n):null}
+};
+</script>
+<script src="../friscan/voix.js?v=5"></script>
 </body>
 </html>
