@@ -223,7 +223,7 @@ body.withbar .ckc-fab{bottom:calc(var(--bar) + 26px + env(safe-area-inset-bottom
 
 <!-- Référentiel d'ingrédients partagé avec Friscan (même site) -->
 <script src="../friscan/data.js?v=24"></script>
-<script src="../friscan/qte.js?v=1"></script>
+<script src="../friscan/qte.js?v=2"></script>
 <script src="budget.js?v=3"></script>
 <script src="../recettes/calories.js?v=10"></script>
 <script src="commentaire.js?v=6" data-mode="tete" data-header=".hdr .top" data-place="fin" data-context="Cookapli · Liste de courses" data-extra="Ta liste de courses reste sur ton téléphone." defer></script>
@@ -502,11 +502,14 @@ function renderRecettes() {
   const r = mine.find(x => x.slug === picked), p = $('#r-panel');
   if (!r) { p.hidden = true; return; }
   p.hidden = false;
+  /* 29/11 : en réserve mais pas assez → coché, et seule la quantité qui manque part dans la liste */
+  const R = typeof qteReserves === 'function' ? qteReserves() : null;
+  const manque = r.lines.map(l => { if (!R || !l.id || !have(l.id)) return null; const e = qteEtat(l.id, l.t, 1, R); return e.etat === 'manque' ? { qty: e.q, unit: e.u } : null; });
   p.innerHTML = `<h2>${esc(r.n)}</h2>
-    <p class="hint">Coché : ce qui part dans ta liste. Ce que tu as déjà dans tes réserves est décoché.${r.pers ? ` Quantités pour ${esc(r.pers)} personne${r.pers > 1 ? 's' : ''}, comme sur la fiche.` : ''}</p>
+    <p class="hint">Coché : ce qui part dans ta liste. Ce que tu as déjà en quantité suffisante dans tes réserves est décoché.${r.pers ? ` Quantités pour ${esc(r.pers)} personne${r.pers > 1 ? 's' : ''}, comme sur la fiche.` : ''}</p>
     <ul class="ings">${r.lines.map((l, i) => {
-      const h = l.id && have(l.id);
-      return `<li><label><input type="checkbox" data-i="${i}" ${h ? '' : 'checked'}><span>${esc(l.t)}${h ? `<span class="tag have">${inPlacard(l.id) ? 'dans le placard' : 'au frigo'}</span>` : ''}${!l.id ? '<span class="tag unk">non reconnu</span>' : ''}</span></label></li>`;
+      const mq = manque[i], h = l.id && have(l.id) && !mq;
+      return `<li><label><input type="checkbox" data-i="${i}" ${h ? '' : 'checked'}><span>${esc(l.t)}${h ? `<span class="tag have">${inPlacard(l.id) && !inFridge(l.id) ? 'dans le placard' : 'en réserve'}</span>` : ''}${mq ? `<span class="tag unk">il en manque ${esc(qteTxt(mq))}</span>` : ''}${!l.id ? '<span class="tag unk">non reconnu</span>' : ''}</span></label></li>`;
     }).join('')}</ul>
     <div class="actions"><button class="btn" type="button" id="r-add">Ajouter à ma liste</button>
     <a class="btn alt" href="../recettes/#${esc(r.slug)}">Voir la recette</a></div>`;
@@ -514,7 +517,7 @@ function renderRecettes() {
   p.querySelector('.ings').addEventListener('change', upd); upd();
   $('#r-add').onclick = () => {
     let n = 0;
-    p.querySelectorAll('.ings input:checked').forEach(c => { const l = r.lines[+c.dataset.i]; addEntry({ name: l.t, ing: l.id, qty: l.t, src: r.n }); n++; });
+    p.querySelectorAll('.ings input:checked').forEach(c => { const i = +c.dataset.i, l = r.lines[i]; addEntry({ name: l.t, ing: l.id, qty: manque[i] ? qteTxt(manque[i]) : l.t, src: r.n }); n++; });
     save(); renderList(); picked = null; renderRecettes();
     toast(`${n} ingrédient${n > 1 ? 's' : ''} de « ${r.n} » ajouté${n > 1 ? 's' : ''}`);
   };
@@ -537,18 +540,24 @@ function renderPresque() {
   const note = $('#p-note');
   if (!HAS) { note.innerHTML = '<p class="note">Tes réserves ne sont pas disponibles sur cette page.</p>'; $('#p-list').innerHTML = ''; return; }
   note.innerHTML = f.length ? '' : `<p class="note">Tes réserves sont vides sur cet appareil. Le calcul se base seulement sur ton placard. <a href="../friscan/#scan">Scanner mon frigo</a></p>`;
-  const res = allRecipes().map(r => ({ r, miss: r.ings.filter(id => !have(id)), used: r.ings.filter(inFridge).length }))
+  /* 29/11 : un ingrédient en quantité insuffisante compte comme manquant, pour la quantité qui manque */
+  const R = typeof qteReserves === 'function' ? qteReserves() : null;
+  const res = allRecipes().map(r => {
+    const mq = {};
+    const miss = r.ings.filter(id => { if (!have(id)) return true; if (!R) return false; const e = qteEtat(id, r.qty(id), 1, R); if (e.etat === 'manque') { mq[id] = { qty: e.q, unit: e.u }; return true; } return false; });
+    return { r, miss, mq, used: r.ings.filter(inFridge).length };
+  })
     .filter(x => x.miss.length >= 1 && x.miss.length <= 2 && x.r.ings.length >= 3)
     .sort((a, b) => a.miss.length - b.miss.length || b.used - a.used || a.r.n.localeCompare(b.r.n, 'fr'))
     .slice(0, 40);
   const nb = $('#n-presque'); nb.hidden = !res.length; nb.textContent = res.length;
-  $('#p-list').innerHTML = res.map((x, i) => `<div class="cwrap"><div class="ccard">${x.r.carte(`<small>${x.used ? `Utilise ${x.used} produit${x.used > 1 ? 's' : ''} de tes réserves` : 'D’après ton placard'}</small><div class="miss">${x.miss.map(id => `<span>${IG[id].e} ${esc(IG[id].n)}</span>`).join('')}</div>`)}</div>
+  $('#p-list').innerHTML = res.map((x, i) => `<div class="cwrap"><div class="ccard">${x.r.carte(`<small>${x.used ? `Utilise ${x.used} produit${x.used > 1 ? 's' : ''} de tes réserves` : 'D’après ton placard'}</small><div class="miss">${x.miss.map(id => `<span>${IG[id].e} ${esc(IG[id].n)}${x.mq[id] ? ` (${esc(qteTxt(x.mq[id]))})` : ''}</span>`).join('')}</div>`)}</div>
       <button class="addmiss" type="button" data-p="${i}">🛒 Ajouter ${x.miss.length > 1 ? 'les 2 manquants' : 'le manquant'} à ma liste</button></div>`).join('')
     || '<div class="empty"><b>Aucune recette à 1 ou 2 ingrédients près</b>Scanne ou ajoute des produits dans tes réserves, la liste se mettra à jour.</div>';
   $('#p-list').onclick = e => {
     const b = e.target.closest('[data-p]'); if (!b) return;
     const x = res[+b.dataset.p];
-    x.miss.forEach(id => addEntry({ name: IG[id].n, ing: id, qty: x.r.qty(id), src: x.r.n }));
+    x.miss.forEach(id => addEntry({ name: IG[id].n, ing: id, qty: x.mq[id] ? qteTxt(x.mq[id]) : x.r.qty(id), src: x.r.n }));
     save(); renderList(); b.disabled = true; b.textContent = '✓ Ajouté à ta liste de courses';
     toast(`${x.miss.map(id => IG[id].n).join(' et ')} ajouté${x.miss.length > 1 ? 's' : ''} pour « ${x.r.n} »`);
   };
@@ -565,7 +574,7 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 /* un autre onglet (Friscan) modifie le frigo : on recalcule */
-window.addEventListener('storage', e => { if (e.key === 'friscan.fridge' || e.key === 'friscan.placard') { renderPresque(); renderRecettes(); } if (e.key === 'cookapli.courses') { list = store.get('cookapli.courses', []); renderList(); } });
+window.addEventListener('storage', e => { if (e.key === 'friscan.fridge' || e.key === 'friscan.placard' || e.key === 'friscan.placardQte') { renderPresque(); renderRecettes(); } if (e.key === 'cookapli.courses') { list = store.get('cookapli.courses', []); renderList(); } });
 
 /* ---------- toast ---------- */
 const pl = (n, one, many) => `${n} ${n > 1 ? many : one}`;
