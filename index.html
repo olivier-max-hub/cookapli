@@ -712,7 +712,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
 
 <footer class="gut">
   <p class="legal">Cookapli ne propose que des recettes réelles, testées en cuisine. Aucune recette n'est inventée.</p>
-  <p class="legal ver">Cookapli · version 112</p>
+  <p class="legal ver">Cookapli · version 113</p>
 </footer>
 
 <div class="sheet" id="pSheet" hidden>
@@ -749,7 +749,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
   function toast(m){var t=$("toast");t.innerHTML="";var sp=document.createElement("span");sp.textContent=m;t.appendChild(sp);t.classList.toggle("warn",/impossible|refus|indisponible|échou|Ajoute au moins/i.test(m));t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},2800)}
 
   (function(){var b=$("shareBtn");if(!b)return;var url="https://olivier-max-hub.github.io/cookapli/";
-    var data={title:"Cookapli",text:"Cookapli : de vraies recettes, avec ce que tu as dans ton frigo et ton placard.",url:url};
+    var data={title:"Cookapli",text:"Cookapli : de vraies recettes, avec ce que tu as dans tes réserves.",url:url};
     b.addEventListener("click",function(){
       if(navigator.share){navigator.share(data).catch(function(){});return}
       var done=function(){toast("Lien copié : tu peux le coller où tu veux")};
@@ -1076,7 +1076,7 @@ maj();new MutationObserver(maj).observe(g,{subtree:true,attributes:true,attribut
   if(livePid!=="vitrine"){var d0=el("p","pdesc");d0.textContent=info(livePid).sub;live.insertBefore(d0,live.children[1])}
   boutons($("choix0"),livePid);
   if(vitrine){live.classList.add("vliste");
-    var L=[["🥕","Une recette avec ce que tu as","ton frigo et ton placard suffisent"],["🍳","De vraies recettes testées","aucune recette inventée"],["⏱️","Max 30 min","des recettes prêtes en 30 minutes"],["🗓️","Planificateur semaine","tes repas du lundi au dimanche, midi et soir"],["🛒","Courses auto","en un clic, ce qui manque pour ta recette"],['<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><g fill="#0b4f59"><rect x="1" y="1" width="2" height="18"/><rect x="5" y="1" width="1" height="18"/><rect x="8" y="1" width="3" height="18"/><rect x="12" y="1" width="1" height="18"/><rect x="15" y="1" width="2" height="18"/><rect x="19" y="1" width="1" height="18"/><rect x="21" y="1" width="2" height="18"/></g></svg>',"Scanne chez toi ou en magasin","+ d'articles en réserve = + de recettes pour toi"],["🎤","Commande à la voix","ajoute et retire des ingrédients vocalement"],["⚖️","Calories / personne","pour chaque recette"],["🥗","Équilibre alimentaire","compose ton menu équilibré"],["€","Budget / personne","€, €€ ou €€€ pour chaque recette"],["🍱","Batch cooking 3 h","tes repas de la semaine prêts le week-end"],["🎙️","Un chef qui te guide","les étapes lues à voix haute"],["🍂","Inspiration de saison","les bons produits du moment"]];
+    var L=[["🥕","Une recette avec ce que tu as","tes réserves suffisent"],["🍳","De vraies recettes testées","aucune recette inventée"],["⏱️","Max 30 min","des recettes prêtes en 30 minutes"],["🗓️","Planificateur semaine","tes repas du lundi au dimanche, midi et soir"],["🛒","Courses auto","en un clic, ce qui manque pour ta recette"],['<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><g fill="#0b4f59"><rect x="1" y="1" width="2" height="18"/><rect x="5" y="1" width="1" height="18"/><rect x="8" y="1" width="3" height="18"/><rect x="12" y="1" width="1" height="18"/><rect x="15" y="1" width="2" height="18"/><rect x="19" y="1" width="1" height="18"/><rect x="21" y="1" width="2" height="18"/></g></svg>',"Scanne chez toi ou en magasin","+ d'articles en réserve = + de recettes pour toi"],["🎤","Commande à la voix","ajoute et retire des ingrédients vocalement"],["⚖️","Calories / personne","pour chaque recette"],["🥗","Équilibre alimentaire","compose ton menu équilibré"],["€","Budget / personne","€, €€ ou €€€ pour chaque recette"],["🍱","Batch cooking 3 h","tes repas de la semaine prêts le week-end"],["🎙️","Un chef qui te guide","les étapes lues à voix haute"],["🍂","Inspiration de saison","les bons produits du moment"]];
     var ul=el("ul","vlist");ul.setAttribute("aria-label","Ce que Cookapli fait pour toi");
     L.forEach(function(x){var li=el("li",null,'<span class="vl-i" aria-hidden="true">'+x[0]+'</span><span class="vl-t"><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span><span class="vl-ok" role="img" aria-label="inclus">✓</span>');ul.appendChild(li)});
     var tl=$("s-tools");tl.parentNode.insertBefore(ul,tl);
@@ -1158,6 +1158,6 @@ window.VOIX_HOTE={
   guessIng:function(n){return window.cookGuess?window.cookGuess(n):null}
 };
 </script>
-<script src="../friscan/voix.js?v=5"></script>
+<script src="../friscan/voix.js?v=6"></script>
 </body>
 </html>
