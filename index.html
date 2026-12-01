@@ -712,7 +712,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
 
 <footer class="gut">
   <p class="legal">Cookapli ne propose que des recettes réelles, testées en cuisine. Aucune recette n'est inventée.</p>
-  <p class="legal ver">Cookapli · version 113</p>
+  <p class="legal ver">Cookapli · version 114</p>
 </footer>
 
 <div class="sheet" id="pSheet" hidden>
@@ -1134,7 +1134,14 @@ maj();new MutationObserver(maj).observe(g,{subtree:true,attributes:true,attribut
   /* la hauteur suit la page affichée, pour ne pas laisser de vide sous les pages courtes */
   function hauteur(){var pg=pager.querySelectorAll(".pg")[idx()];if(pg)pager.style.height=pg.offsetHeight+"px"}
   if(window.ResizeObserver){var ro=new ResizeObserver(hauteur);setTimeout(function(){[].forEach.call(pager.querySelectorAll(".pg"),function(x){ro.observe(x)})},120)}
-  pager.addEventListener("scroll",function(){maj();hauteur()},{passive:true});
+  /* 01/12 : la glisse s'arrête toujours sur une page entière (jamais entre deux profils).
+     La hauteur n'est ajustée qu'à l'arrêt : la changer pendant la glisse cassait l'aimantation sur téléphone. */
+  var doigt=false,tArr=0;
+  function arret(){clearTimeout(tArr);tArr=setTimeout(function(){if(doigt)return;var i=idx(),ec=Math.abs(pager.scrollLeft-i*pas());if(ec>2)aller(i);else{maj();hauteur()}},140)}
+  pager.addEventListener("touchstart",function(){doigt=true;clearTimeout(tArr)},{passive:true});
+  pager.addEventListener("touchend",function(){doigt=false;arret()},{passive:true});
+  pager.addEventListener("touchcancel",function(){doigt=false;arret()},{passive:true});
+  pager.addEventListener("scroll",function(){maj();arret()},{passive:true});
   addEventListener("resize",function(){aller(Math.max(der,0),true)});
   pager.addEventListener("click",function(e){var g=e.target.closest(".pb-go,.pb-next");
     /* vitrine : « Personnalise ton espace » mène directement à Mes outils (dernière page) */
