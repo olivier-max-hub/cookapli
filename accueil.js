@@ -11,6 +11,7 @@
     { id: 'planif', href: 'planning.html', n: 'Planificateur semaine', sel: '#t-planif', depuis: 92 },
     { id: 'chrono', href: '../friscan/#chrono', n: 'Max 30 min', sel: '#t-chrono', depuis: 1 },
     { id: 'antigaspi', n: 'Zéro gaspi', sel: '#t-gaspi', depuis: 1, bientot: 1 },
+    { id: 'calendrier', href: 'saisons.html', n: 'Calendrier des saisons', sel: '#t-saisons', depuis: 116 },
     { id: 'courses', href: 'courses.html', n: 'Courses auto', sel: '#t-courses', depuis: 1 },
     { id: 'equilibre', href: '../recettes/#equilibre', n: 'Ton menu', sel: '#t-equilibre', depuis: 1 },
     { id: 'livre', href: '../recettes/', n: 'Livre de recettes', sel: '#t-recettes', depuis: 1 },

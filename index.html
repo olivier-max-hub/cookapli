@@ -148,7 +148,8 @@ main{padding-block:18px 28px;display:grid;gap:26px}
 .g-occasion .stars{position:absolute;right:8px;top:6px;width:96px;height:84px;pointer-events:none}
 .g-chrono{background:linear-gradient(135deg,var(--c-salee-1),var(--c-salee-2))}
 .g-gaspi{background:linear-gradient(135deg,var(--c-veg-1),var(--c-veg-2))}
-.g-planif{background:linear-gradient(135deg,#ffc9dc,#f59bbd)} /* rose : couleur propre au planificateur */
+.g-planif{background:linear-gradient(135deg,#ffc9dc,#f59bbd)}
+.g-saisons{background:linear-gradient(135deg,#e6f6dd,#9fd89a)} /* 02/12 : calendrier des saisons */ /* rose : couleur propre au planificateur */
 .g-equilibre{background:linear-gradient(135deg,#2e9a5a,#1f7a43)} /* même vert que la tuile Équilibre alimentaire du Livre de recettes */
 .tile.g-equilibre,.tile.g-equilibre b,.tile.g-equilibre small{color:#fff}
 .tile.g-equilibre:focus-visible{outline-color:#1f7a43}
@@ -320,6 +321,7 @@ body.fond-profil .g-batch{background:linear-gradient(135deg,color-mix(in srgb,va
 body.fond-profil .g-occasion{background:linear-gradient(135deg,color-mix(in srgb,#fff0f5 70%,transparent),color-mix(in srgb,var(--c-acc-2) 70%,transparent))}
 body.fond-profil .g-chrono{background:linear-gradient(135deg,color-mix(in srgb,var(--c-salee-1) 70%,transparent),color-mix(in srgb,var(--c-salee-2) 70%,transparent))}
 body.fond-profil .g-planif{background:linear-gradient(135deg,color-mix(in srgb,#ffc9dc 70%,transparent),color-mix(in srgb,#f59bbd 70%,transparent))}
+body.fond-profil .g-saisons{background:linear-gradient(135deg,color-mix(in srgb,#e6f6dd 70%,transparent),color-mix(in srgb,#9fd89a 70%,transparent))}
 body.fond-profil .g-gaspi{background:linear-gradient(135deg,color-mix(in srgb,var(--c-veg-1) 70%,transparent),color-mix(in srgb,var(--c-veg-2) 70%,transparent))}
 body.fond-profil .g-equilibre{background:linear-gradient(135deg,color-mix(in srgb,#2e9a5a 70%,transparent),color-mix(in srgb,#1f7a43 70%,transparent))}
 body.fond-profil .batch{background:color-mix(in srgb,var(--acc) 70%,transparent)}
@@ -641,6 +643,9 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
         <button type="button" class="tile g-gaspi bientot" id="t-gaspi" data-tool="gaspi">
           <span><b>Zéro gaspi</b><small>Des recettes pour utiliser d'abord ce qui doit être consommé vite</small></span><span class="ill" aria-hidden="true">♻️</span>
         </button>
+        <a class="tile g-saisons" id="t-saisons" href="saisons.html">
+          <span><b>Calendrier des saisons</b><small>Les fruits et légumes de chaque saison, en France</small></span><span class="ill" aria-hidden="true">📅</span>
+        </a>
         <a class="tile g-courses" id="t-courses" href="courses.html">
           <span><b>Courses auto</b><small>Tout ce qui manque, réuni en une seule liste</small></span><span class="ill" aria-hidden="true">🛒</span>
         </a>
@@ -712,7 +717,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
 
 <footer class="gut">
   <p class="legal">Cookapli ne propose que des recettes réelles, testées en cuisine. Aucune recette n'est inventée.</p>
-  <p class="legal ver">Cookapli · version 115</p>
+  <p class="legal ver">Cookapli · version 116</p>
 </footer>
 
 <div class="sheet" id="pSheet" hidden>
@@ -727,7 +732,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
 <script src="../friscan/data.js?v=24"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
-<script src="mesoutils.js?v=8"></script>
+<script src="mesoutils.js?v=9"></script>
 <script src="../recettes/calories.js?v=10"></script>
 <script src="commentaire.js?v=6" data-context="Cookapli · Accueil" data-mode="tete" data-header=".hdr-nav" defer></script>
 <script>
@@ -955,7 +960,7 @@ body.fond-profil .pg .pdesc{text-shadow:0 0 6px #fff,0 0 2px #fff}
     f.classList.remove("off");void f.offsetWidth;f.classList.add("on");t=setTimeout(function(){f.classList.remove("on");f.classList.add("off")},4500)}})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
-<script src="accueil.js?v=15"></script>
+<script src="accueil.js?v=16"></script>
 <script>
 /* ===== Profils d'accueil : ordre et choix des blocs, changement de profil en un geste, nouveautés ===== */
 (function(){
@@ -1076,7 +1081,7 @@ maj();new MutationObserver(maj).observe(g,{subtree:true,attributes:true,attribut
   if(livePid!=="vitrine"){var d0=el("p","pdesc");d0.textContent=info(livePid).sub;live.insertBefore(d0,live.children[1])}
   boutons($("choix0"),livePid);
   if(vitrine){live.classList.add("vliste");
-    var L=[["🥕","Une recette avec ce que tu as","tes réserves suffisent"],["🍳","De vraies recettes testées","aucune recette inventée"],["⏱️","Max 30 min","des recettes prêtes en 30 minutes"],["🗓️","Planificateur semaine","tes repas du lundi au dimanche, midi et soir"],["🛒","Courses auto","en un clic, ce qui manque pour ta recette"],['<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><g fill="#0b4f59"><rect x="1" y="1" width="2" height="18"/><rect x="5" y="1" width="1" height="18"/><rect x="8" y="1" width="3" height="18"/><rect x="12" y="1" width="1" height="18"/><rect x="15" y="1" width="2" height="18"/><rect x="19" y="1" width="1" height="18"/><rect x="21" y="1" width="2" height="18"/></g></svg>',"Scanne chez toi ou en magasin","+ d'articles en réserve = + de recettes pour toi"],["🎤","Commande à la voix","ajoute et retire des ingrédients vocalement"],["⚖️","Calories / personne","pour chaque recette"],["🥗","Équilibre alimentaire","compose ton menu équilibré"],["€","Budget / personne","€, €€ ou €€€ pour chaque recette"],["🍱","Batch cooking 3 h","tes repas de la semaine prêts le week-end"],["🎙️","Un chef qui te guide","les étapes lues à voix haute"],["🍂","Inspiration de saison","les bons produits du moment"]];
+    var L=[["🥕","Une recette avec ce que tu as","tes réserves suffisent"],["🍳","De vraies recettes testées","aucune recette inventée"],["⏱️","Max 30 min","des recettes prêtes en 30 minutes"],["🗓️","Planificateur semaine","tes repas du lundi au dimanche, midi et soir"],["🛒","Courses auto","en un clic, ce qui manque pour ta recette"],['<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><g fill="#0b4f59"><rect x="1" y="1" width="2" height="18"/><rect x="5" y="1" width="1" height="18"/><rect x="8" y="1" width="3" height="18"/><rect x="12" y="1" width="1" height="18"/><rect x="15" y="1" width="2" height="18"/><rect x="19" y="1" width="1" height="18"/><rect x="21" y="1" width="2" height="18"/></g></svg>',"Scanne chez toi ou en magasin","+ d'articles en réserve = + de recettes pour toi"],["🎤","Commande à la voix","ajoute et retire des ingrédients vocalement"],["⚖️","Calories / personne","pour chaque recette"],["🥗","Équilibre alimentaire","compose ton menu équilibré"],["€","Budget / personne","€, €€ ou €€€ pour chaque recette"],["🍱","Batch cooking 3 h","tes repas de la semaine prêts le week-end"],["🎙️","Un chef qui te guide","les étapes lues à voix haute"],["📅","Calendrier des saisons","les fruits et légumes de chaque saison"],["🍂","Inspiration de saison","les bons produits du moment"]];
     var ul=el("ul","vlist");ul.setAttribute("aria-label","Ce que Cookapli fait pour toi");
     L.forEach(function(x){var li=el("li",null,'<span class="vl-i" aria-hidden="true">'+x[0]+'</span><span class="vl-t"><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span><span class="vl-ok" role="img" aria-label="inclus">✓</span>');ul.appendChild(li)});
     var tl=$("s-tools");tl.parentNode.insertBefore(ul,tl);
