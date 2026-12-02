@@ -26,7 +26,10 @@ header p{margin:0 0 14px;font-weight:700}
 .maint{background:var(--vert-fonce);color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:800}
 .saison h3{margin:12px 0 6px;font-size:1rem;font-weight:900}
 .liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.liste li{background:rgba(255,255,255,.85);border-radius:999px;padding:4px 11px;font-weight:700;font-size:.92rem}
+.liste a{display:inline-block;background:rgba(255,255,255,.9);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.92rem;color:#000;text-decoration:none;border:1px solid rgba(0,0,0,.08)}
+.liste a:hover,.liste a:focus-visible{background:#fff;border-color:var(--canard)}
+.liste a::after{content:" ›";color:var(--canard);font-weight:900}
+.aide{margin:0 0 12px;font-weight:800}
 .hiver{background:linear-gradient(135deg,#e3f1fb,#c9e3f5)}
 .printemps{background:linear-gradient(135deg,#e6f6dd,#cdeccb)}
 .ete{background:linear-gradient(135deg,#fff6cf,#ffe7a3)}
@@ -41,6 +44,7 @@ header p{margin:0 0 14px;font-weight:700}
     <h1>📅 Calendrier des saisons</h1>
     <p>Les fruits et légumes de chaque saison, en France. De saison, ils sont meilleurs, souvent moins chers, et ils se gâchent moins.</p>
   </header>
+  <p class="aide">👉 Touche un fruit ou un légume pour voir les recettes qui l'utilisent.</p>
   <div class="onglets" id="onglets" role="tablist" aria-label="Choisir une saison"></div>
   <div class="saisons" id="saisons"></div>
   <p class="source">Source : calendrier des fruits et légumes de saison de l'ADEME (guide « Recettes et astuces anti gaspi », ADEME et Too Good To Go, 2024).</p>
@@ -65,7 +69,9 @@ const now = new Date().getMonth();
 const ici = SAISONS.findIndex(s => s.m.includes(now));
 /* la saison en cours en premier, puis les suivantes dans l'ordre de l'année */
 const ordre = SAISONS.slice(ici).concat(SAISONS.slice(0, ici));
-const li = a => a.map(x => `<li>${x}</li>`).join("");
+/* lien vers le Livre : #avec-celeri-rave (minuscules, sans accents, tirets) */
+const cle = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const li = a => a.map(x => `<li><a href="../recettes/#avec-${cle(x)}">${x}</a></li>`).join("");
 document.getElementById("saisons").innerHTML = ordre.map((s, k) => `
   <section class="saison ${s.id}" id="${s.id}" aria-labelledby="h-${s.id}">
     <h2 id="h-${s.id}">${s.emoji} ${s.nom}${k === 0 ? ' <span class="maint">En ce moment</span>' : ''}</h2>
