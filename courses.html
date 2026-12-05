@@ -123,6 +123,7 @@ main{padding-block:16px 40px}
 .ccard .miss span{font-size:.82rem}
 .cwrap{display:grid;align-content:start}
 .cwrap .ccard{position:relative;z-index:1;height:100%;cursor:default}
+.cwrap a.ccard{cursor:pointer} /* 05/12/2026 : Presque prêtes, la carte ouvre la recette */
 .cwrap .addmiss{margin:-14px 0 0;padding:20px 8px 8px;border:0;border-radius:0 0 18px 18px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:.9rem;line-height:1.15;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12)}
 .cwrap .addmiss:disabled{background:#cdeccb;color:var(--acc-deep);cursor:default}
 @media (prefers-reduced-motion:no-preference){.ccard{transition:transform .15s}button.ccard:active{transform:scale(.98)}}
@@ -531,8 +532,8 @@ $('#r-q').addEventListener('input', renderRecettes);
 
 /* ---------- presque prêtes (même règle que Friscan : 1 ou 2 manquants) ---------- */
 function allRecipes() {
-  const a = mine.map(r => ({ n: r.n, sub: r.cat, mineSlug: r.slug, carte: x => carteLivre(r, x), ings: [...new Set(r.lines.filter(l => l.id).map(l => l.id))], qty: id => (r.lines.find(l => l.id === id) || {}).t || '' }));
-  const b = HAS && typeof RECETTES !== 'undefined' ? RECETTES.map(r => ({ n: r.n, sub: 'Recette rapide · ' + r.min + ' min', carte: x => carteRapide(r, x), ings: r.ing.filter(x => !x[2]).map(x => x[0]), qty: id => { const x = r.ing.find(y => y[0] === id); return x && x[1] ? x[1] : ''; } })) : [];
+  const a = mine.map(r => ({ n: r.n, sub: r.cat, mineSlug: r.slug, href: SITE_LIVRE + '#' + r.slug, carte: x => carteLivre(r, x), ings: [...new Set(r.lines.filter(l => l.id).map(l => l.id))], qty: id => (r.lines.find(l => l.id === id) || {}).t || '' }));
+  const b = HAS && typeof RECETTES !== 'undefined' ? RECETTES.map(r => ({ n: r.n, sub: 'Recette rapide · ' + r.min + ' min', href: '../friscan/#r-' + r.id, carte: x => carteRapide(r, x), ings: r.ing.filter(x => !x[2]).map(x => x[0]), qty: id => { const x = r.ing.find(y => y[0] === id); return x && x[1] ? x[1] : ''; } })) : [];
   return [...a, ...b];
 }
 function renderPresque() {
@@ -551,7 +552,7 @@ function renderPresque() {
     .sort((a, b) => a.miss.length - b.miss.length || b.used - a.used || a.r.n.localeCompare(b.r.n, 'fr'))
     .slice(0, 40);
   const nb = $('#n-presque'); nb.hidden = !res.length; nb.textContent = res.length;
-  $('#p-list').innerHTML = res.map((x, i) => `<div class="cwrap"><div class="ccard">${x.r.carte(`<small>${x.used ? `Utilise ${x.used} produit${x.used > 1 ? 's' : ''} de tes réserves` : 'D’après tes réserves de base'}</small><div class="miss">${x.miss.map(id => `<span>${IG[id].e} ${esc(IG[id].n)}${x.mq[id] ? ` (${esc(qteTxt(x.mq[id]))})` : ''}</span>`).join('')}</div>`)}</div>
+  $('#p-list').innerHTML = res.map((x, i) => `<div class="cwrap"><a class="ccard" href="${esc(x.r.href)}">${x.r.carte(`<small>${x.used ? `Utilise ${x.used} produit${x.used > 1 ? 's' : ''} de tes réserves` : 'D’après tes réserves de base'}</small><div class="miss">${x.miss.map(id => `<span>${IG[id].e} ${esc(IG[id].n)}${x.mq[id] ? ` (${esc(qteTxt(x.mq[id]))})` : ''}</span>`).join('')}</div>`)}</a>
       <button class="addmiss" type="button" data-p="${i}">🛒 Ajouter ${x.miss.length > 1 ? 'les 2 manquants' : 'le manquant'} à ma liste</button></div>`).join('')
     || '<div class="empty"><b>Aucune recette à 1 ou 2 ingrédients près</b>Scanne ou ajoute des produits dans tes réserves, la liste se mettra à jour.</div>';
   $('#p-list').onclick = e => {
