@@ -1019,6 +1019,42 @@
    "src": "op",
    "n": 40,
    "ref": 3.2
+  },
+  "chataigne": {
+   "e": 9,
+   "src": "ref",
+   "n": 0,
+   "ref": 9
+  },
+  "coing": {
+   "e": 4,
+   "src": "ref",
+   "n": 0,
+   "ref": 4
+  },
+  "kaki": {
+   "e": 5,
+   "src": "ref",
+   "n": 0,
+   "ref": 5
+  },
+  "physalis": {
+   "e": 25,
+   "src": "ref",
+   "n": 0,
+   "ref": 25
+  },
+  "crosnes": {
+   "e": 20,
+   "src": "ref",
+   "n": 0,
+   "ref": 20
+  },
+  "salsifis": {
+   "e": 6,
+   "src": "ref",
+   "n": 0,
+   "ref": 6
   }
  }
 }
