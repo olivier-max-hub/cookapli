@@ -71,7 +71,9 @@ const ici = SAISONS.findIndex(s => s.m.includes(now));
 const ordre = SAISONS.slice(ici).concat(SAISONS.slice(0, ici));
 /* lien vers le Livre : #avec-celeri-rave (minuscules, sans accents, tirets) */
 const cle = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const li = a => a.map(x => `<li><a href="../recettes/#avec-${cle(x)}">${x}</a></li>`).join("");
+/* certains produits sont cherchés sous un nom plus court : les recettes disent souvent « céleri » tout court */
+const LIEN = {"Céleri-branche":"celeri","Céleri-rave":"celeri"};
+const li = a => a.map(x => `<li><a href="../recettes/#avec-${LIEN[x] || cle(x)}">${x}</a></li>`).join("");
 document.getElementById("saisons").innerHTML = ordre.map((s, k) => `
   <section class="saison ${s.id}" id="${s.id}" aria-labelledby="h-${s.id}">
     <h2 id="h-${s.id}">${s.emoji} ${s.nom}${k === 0 ? ' <span class="maint">En ce moment</span>' : ''}</h2>
@@ -87,7 +89,7 @@ document.getElementById("onglets").addEventListener("click", e => {
   document.getElementById(b.dataset.id).scrollIntoView({behavior: "smooth", block: "start"});
 });
 </script>
-<script src="../friscan/data.js?v=24"></script>
+<script src="../friscan/data.js?v=26"></script>
 <script src="commentaire.js?v=6" data-mode="tete" data-header=".top" data-place="fin" data-context="Cookapli · Calendrier des saisons" defer></script>
 </body>
 </html>

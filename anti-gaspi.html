@@ -110,7 +110,11 @@ const PHOTOS = {
  "salade": "1u2xtBmSs3MBnEhSk_nt1SjGM45rSd2fM",
  "coulis": "1kL-We5bNwacNJk1HBsQ1OINMXGXSSgya",
  "securite": "1V-I_4SZzStEr3j6pVRbg8CWdAzLRMTUv",
- "pasteque": "1Xk1nAx9vWNAL7SSdpx7K-GAebq_Ft9Au"
+ "pasteque": "1Xk1nAx9vWNAL7SSdpx7K-GAebq_Ft9Au",
+ "mauvais-voisins": "1qUWVH8hFyi2Hcq4P_BCdLjhcBBlwUYHu",
+ "chocolat": "1Y4gSRJIJZNCjVB4K8CpiWpWzjMfJgnK0",
+ "courges": "1fIMhs5bVdlvHZn9gIuOyJwP8Y94Nlp_N",
+ "ranger-fruits-legumes": "13SMCdHKRGS1ycFaWf2IFUW3a-GIyal0w"
 };
 const photoSrc = id => PHOTOS[id] ? "https://lh3.googleusercontent.com/d/"+PHOTOS[id]+"=w1200" : "";
 const FICHES = [
@@ -145,19 +149,15 @@ const FICHES = [
 {id:"chocolat", emoji:"🍫", cat:"Conserver", titre:"Le chocolat, à l'abri de la lumière",
   intro:"La lumière et le froid abîment le goût et la couleur du chocolat.",
   etapes:["Range le chocolat dans un endroit sombre, ou dans un emballage opaque.","Évite le frigo : garde-le à température ambiante.","Un chocolat qui a blanchi reste bon : fais-le fondre pour un gâteau ou une sauce."],
-  ingr:["chocolat","cacao"], lien:"livre"},
+  ingr:["chocolat","cacao"], liens:[{r:"avec-chocolat",n:"Chocolat"}]},
 {id:"courges", emoji:"🎃", cat:"Conserver", titre:"Courges et potirons : rien ne se perd",
   intro:"Une courge entière se garde longtemps, et presque tout se mange.",
   etapes:["Garde la courge entière dans un endroit sec, entre 15 et 20 °C.","Ne colle pas les courges les unes aux autres.","Épluchures de potimarron : mets-les sur une plaque avec un filet d'huile d'olive et des épices, 30 minutes à 120 °C, pour des chips.","Garde les graines et fais-les griller."],
-  ingr:["courge","potiron","potimarron","butternut","citrouille"], lien:"livre"},
-{id:"ranger-legumes", emoji:"🥕", cat:"Conserver", titre:"Bien ranger ses légumes",
-  intro:"Chaque légume a sa bonne place pour rester frais plus longtemps.",
-  etapes:["Carottes : garde-les dans de l'eau, elles restent croquantes.","Chou : au frigo, dans une boîte hermétique avec du papier absorbant.","Chou-fleur : garde ses feuilles, il se conserve mieux, au frigo.","Asperges : fais tremper les tiges dans un bocal d'eau.","Blettes : humidifie le bout des tiges et emballe-les dans un torchon.","Topinambours : dans le bac à légumes du frigo, dans un sachet en tissu ouvert."],
-  ingr:["carotte","chou","chou-fleur","asperge","blette","topinambour","légumes"], lien:"reserves"},
-{id:"ranger-fruits", emoji:"🍇", cat:"Conserver", titre:"Bien ranger ses fruits",
-  intro:"Frigo ou corbeille ? Ça dépend du fruit.",
-  etapes:["Au frigo : raisins et pamplemousses.","Framboises : lave-les dans un mélange d'eau et de vinaigre de cidre, puis garde-les au frais.","Myrtilles : dans du papier absorbant ou un torchon. Mûres : au frais, dans un contenant peu profond.","Figues : mange-les vite, sinon au frigo dans un sachet fermé.","Prunes : hors du frigo, pour qu'elles mûrissent.","Bananes : entoure les tiges de film alimentaire, elles mûrissent moins vite.","Noix : au frais et au sec, dans une boîte hermétique."],
-  ingr:["raisin","pamplemousse","framboise","myrtille","mûre","figue","prune","banane","noix","fruits"], lien:"reserves"}
+  ingr:["courge","potiron","potimarron","butternut","citrouille"], liens:[{r:"avec-courge,potiron,potimarron,butternut,citrouille",n:"Courges"}]},
+{id:"ranger-fruits-legumes", alias:["ranger-legumes","ranger-fruits"], emoji:"🧺", cat:"Conserver", titre:"Bien ranger ses fruits et légumes",
+  intro:"Frigo, corbeille ou bocal d'eau ? Chaque fruit et chaque légume a sa bonne place pour rester frais plus longtemps.",
+  etapes:["Carottes : garde-les dans de l'eau, elles restent croquantes.","Chou : au frigo, dans une boîte hermétique avec du papier absorbant.","Chou-fleur : garde ses feuilles, il se conserve mieux, au frigo.","Asperges : fais tremper les tiges dans un bocal d'eau.","Blettes : humidifie le bout des tiges et emballe-les dans un torchon.","Topinambours : dans le bac à légumes du frigo, dans un sachet en tissu ouvert.","Au frigo : raisins et pamplemousses.","Framboises : lave-les dans un mélange d'eau et de vinaigre de cidre, puis garde-les au frais.","Myrtilles : dans du papier absorbant ou un torchon. Mûres : au frais, dans un contenant peu profond.","Figues : mange-les vite, sinon au frigo dans un sachet fermé.","Prunes : hors du frigo, pour qu'elles mûrissent.","Bananes : entoure les tiges de film alimentaire, elles mûrissent moins vite.","Noix : au frais et au sec, dans une boîte hermétique."],
+  ingr:["carotte","chou","chou-fleur","asperge","blette","topinambour","légumes","raisin","pamplemousse","framboise","myrtille","mûre","figue","prune","banane","noix","fruits"], lien:"reserves"}
 ];
 
 const LIENS = {
@@ -202,8 +202,9 @@ function afficher(){
 
 function ouvrir(id){
   const f = FICHES.find(x => x.id===id || (x.alias||[]).includes(id)); if(!f) return;
-  const rec = f.liens.filter(x => typeof x === "object");
-  const boutons = f.liens.map(x => typeof x === "object"
+  const liens = f.liens || (f.lien ? [f.lien] : []);
+  const rec = liens.filter(x => typeof x === "object");
+  const boutons = liens.map(x => typeof x === "object"
     ? `<a class="btn" href="../recettes/#${x.r}">🍳 Voir les recettes possibles${rec.length>1 ? " · "+x.n : ""}</a>`
     : LIENS[x] ? `<a class="btn${rec.length ? " inverse" : ""}" href="${LIENS[x].href}">${LIENS[x].txt}</a>` : "").join("");
   $("fiche").innerHTML = `
@@ -251,7 +252,7 @@ if(p) $("q").value = p;
 afficher();
 if(location.hash.length>1) ouvrir(location.hash.slice(1));
 </script>
-<script src="../friscan/data.js?v=24"></script>
+<script src="../friscan/data.js?v=26"></script>
 <script src="commentaire.js?v=6" data-mode="tete" data-header=".top" data-place="fin" data-context="Cookapli · Anti-gaspi" defer></script>
 </body>
 </html>

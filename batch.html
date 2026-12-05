@@ -151,12 +151,12 @@ p{margin:0}
 </div></main>
 <div id="toast" role="status" aria-live="polite"><span></span></div>
 
-<script src="../friscan/data.js?v=24"></script>
+<script src="../friscan/data.js?v=26"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=15"></script>
 <script src="saison.js?v=2"></script>
-<script src="../recettes/calories.js?v=10"></script>
+<script src="../recettes/calories.js?v=11"></script>
 <script>
 (function(){
 "use strict";
@@ -372,7 +372,7 @@ function majAjout(){var nb=LIGNES.filter(function(l){return l.on}).length;$("ajo
 $("liste").onchange=function(e){var c=e.target.closest("[data-i]");if(!c)return;LIGNES[+c.dataset.i].on=c.checked;majAjout()};
 $("ajout").onclick=function(){var l=lsGet("cookapli.courses",[]);if(!Array.isArray(l))l=[];var n=0;
   LIGNES.filter(function(x){return x.on}).forEach(function(x){var same=l.filter(function(y){return !y.done&&(x.id?y.ing===x.id:!y.ing&&norm(y.name)===norm(x.nom))})[0];
-    var src=x.src.map(function(s){return s}).concat(["Batch cooking"]);
+    var src=x.src.slice(); /* 03/12/2026 : « Batch cooking » n'est plus ajouté comme si c'était une recette */
     if(same){var nouv=x.src.some(function(s){return same.src.indexOf(s)<0});if(nouv)x.q.forEach(function(q){same.qty.push(q)});src.forEach(function(s){if(same.src.indexOf(s)<0)same.src.push(s)})}
     else l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.nom,raw:x.nom,ing:x.id||null,qty:x.q.slice(),src:src,done:false,added:Date.now()});n++});
   lsSet("cookapli.courses",l);
