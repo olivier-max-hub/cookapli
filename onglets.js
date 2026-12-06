@@ -31,6 +31,9 @@
     'body.cko nav[aria-label="Navigation"],body.cko .scanbar,body.cko #sharebar{display:none!important}' +
     'body.cko #toast,body.cko #moToast{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}' +
     'body.cko .ckc-fab,body.cko .chef-f{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}' +
+    /* fiche recette : la barre « aux courses / mode cuisine » s'ajoute au-dessus des onglets */
+    'body.cko.view-recipe,body.cko:has(#v-recette:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;background:#fff!important}' +
+    'body.cko.view-recipe .ckc-fab,body.cko.view-recipe .chef-f,body.cko:has(#v-recette:not([hidden])) .ckc-fab,body.cko:has(#v-recette:not([hidden])) .chef-f,body.cko.view-recipe #toast,body.cko:has(#v-recette:not([hidden])) #toast{bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}' +
     '#ckoBar{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #d3e6ea;box-shadow:0 -2px 12px rgba(15,107,120,.08);padding:0 4px env(safe-area-inset-bottom,0px);font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
     '#ckoBar .in{max-width:700px;margin:0 auto;height:66px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}' +
     '#ckoBar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:#5d6f6b;font-size:.8rem;font-weight:700;-webkit-tap-highlight-color:transparent}' +
