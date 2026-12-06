@@ -86,6 +86,15 @@ footer a{font-weight:800}
 #coucou{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:6px 16px 6px 8px;box-shadow:0 10px 28px rgba(0,0,0,.2);font-weight:900;color:var(--deep);opacity:0;transition:opacity .3s,transform .3s;z-index:45;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 #coucou.on{opacity:1;transform:translate(-50%,0)}#coucou img{width:56px;height:auto}
 @media (prefers-reduced-motion:reduce){#coucou{transition:none}}
+/* 06/12/2026 : couronnes dans les boutons de « Rien de prévu ce soir » et posées sur les ronds des raccourcis */
+.btns2{display:grid;gap:8px}
+.btns2 .btn{justify-content:space-between;gap:10px;padding:0 10px 0 18px;min-height:48px}
+.btns2 .btn .cr{flex:none}
+.racc .r{position:relative}
+.racc .r .cr{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);margin:0;font-size:.6rem;padding:1px 6px 1px 4px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.racc .r .cr svg{width:11px;height:11px}
+.racc a{gap:12px;font-size:.84rem}
+.racc .nm{display:block;min-height:2.3em}
 </style>
 </head>
 <body>
@@ -138,7 +147,7 @@ footer a{font-weight:800}
   <footer>
     <span>Cookapli ne propose que des recettes réelles, testées en cuisine.</span>
     <a href="presentation.html?vitrine=1">Découvrir Cookapli en images</a>
-    <span>Cookapli · version 128</span>
+    <span>Cookapli · version 129</span>
   </footer>
 </div></main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -215,7 +224,7 @@ function ceSoir(){var P=lg("cookapli.planning",null),x=P&&P.j&&P.j[jour]&&P.j[jo
       return{n:r2?r2.n:null,nk:nk,r:r2,url:"batch.html",st:jour<=1?"Batch : au frigo, à réchauffer":"Batch : sorti du congélateur hier soir ?",cls:jour<=1?"":"cong"}}}}
   return null}
 function dessinerSoir(){var s=ceSoir(),el=$("soir");
-  if(!s){el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu ce soir</b><p>Prépare ta semaine pour que le repas soit prêt, ou cuisine avec ce que tu as.</p><div class="btns"><a class="btn" href="planning.html">Planifier ma semaine</a><a class="btn alt" href="batch.html">Batch cooking 3 h</a></div><div class="crs2">'+(window.CookFormules?CookFormules.badge("plus")+' planificateur · '+CookFormules.badge("premium")+' batch cooking':'')+'</div></div>';return}
+  if(!s){el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu ce soir</b><p>Prépare ta semaine pour que le repas soit prêt, ou cuisine avec ce que tu as.</p><div class="btns2"><a class="btn" href="planning.html"><span>Planifier ma semaine</span>'+(window.CookFormules?CookFormules.badge("plus"):"")+'</a><a class="btn alt" href="batch.html"><span>Batch cooking 3 h</span>'+(window.CookFormules?CookFormules.badge("premium"):"")+'</a></div></div>';return}
   var nom=s.n;
   if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=2").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
   el.innerHTML='<a class="card soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="../friscan/'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">Ce soir</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'}
@@ -251,7 +260,7 @@ function dessinerRacc(){var IC={planif:['','<rect x="4" y="5" width="16" height=
   var on=blocs.filter(function(b){return b.on&&IC[b.id]}).map(function(b){return b.id});
   if(on.indexOf("chrono")<0&&on.length<5)on.push("chrono");if(on.indexOf("calendrier")<0&&on.length<5)on.push("calendrier");
   on=on.slice(0,5);$("racc").style.gridTemplateColumns="repeat("+Math.max(on.length,4)+",minmax(0,1fr))";
-  $("racc").innerHTML=on.map(function(id){var x=IC[id],bd=window.CookFormules?CookFormules.badge(id):"";return '<a href="'+x[2]+'"><span class="r '+x[0]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[1]+'</svg></span>'+x[3]+bd+'</a>'}).join("");
+  $("racc").innerHTML=on.map(function(id){var x=IC[id],bd=window.CookFormules?CookFormules.badge(id):"";return '<a href="'+x[2]+'"><span class="r '+x[0]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[1]+'</svg>'+bd+'</span><span class="nm">'+x[3]+'</span></a>'}).join("");
   $("secRacc").hidden=!on.length;
   var insp=blocs.filter(function(b){return b.id==="inspiration"})[0];$("secSais").hidden=!!(insp&&!insp.on)}
 
