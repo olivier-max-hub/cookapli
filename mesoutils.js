@@ -85,7 +85,7 @@
     reset.onclick = function () { var avant = JSON.stringify(s); s = A.choisirProfil(s.profil === 'tout' ? 'famille' : s.profil); dessiner();
       toast('Les outils du profil sont rétablis', function () { s = JSON.parse(avant); A.ecrire(s); dessiner(); signal('outil'); }); signal('outil'); };
     bt.appendChild(voir); bt.appendChild(reset);
-    var vit = el('a', 'mo-vit', '👀 Revoir la présentation de Cookapli'); vit.href = './?vitrine=1'; bt.appendChild(vit);
+    var vit = el('a', 'mo-vit', '👀 Revoir la présentation de Cookapli'); vit.href = 'presentation.html?vitrine=1'; bt.appendChild(vit);
     dessiner(); filtres();
   }
   window.CookMesOutils = { monter: monter, toast: toast };

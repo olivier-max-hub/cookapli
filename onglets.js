@@ -1,10 +1,6 @@
-/* Cookapli — barre d'onglets en bas de toutes les pages (nouvelle présentation, en essai).
-   Active seulement si localStorage « cookapli.design » vaut « onglets » (posé par aujourdhui.html).
-   Onglets : Accueil · Recettes · Réserves (gros bouton, devient « Scanner » sur Mes réserves) · Semaine · Courses. */
+/* Cookapli — la « coque » commune à toutes les pages (06/12/2026) : barre d'onglets en bas,
+   police Nunito, fonds unis (sans papier peint). Onglets : Accueil · Recettes · Réserves (gros bouton, devient « Scanner » sur Mes réserves) · Semaine · Courses. */
 (function () {
-  var actif = false;
-  try { actif = localStorage.getItem('cookapli.design') === 'onglets'; } catch (e) {}
-  if (!actif) return;
   var src = document.currentScript ? document.currentScript.src : location.href;
   function u(p) { return new URL(p, src).href; }
   var path = location.pathname, hash = location.hash;
@@ -12,7 +8,8 @@
     : /\/friscan\//.test(path) ? 'reserves'
     : /\/(planning|batch)\.html/.test(path) ? 'semaine'
     : /\/courses\.html/.test(path) ? 'courses'
-    : 'accueil';
+    : /\/cookapli\/(index\.html|presentation\.html)?$/.test(path) ? 'accueil'
+    : 'autre';
   var nb = 0;
   try { var L = JSON.parse(localStorage.getItem('cookapli.courses') || '[]'); if (Array.isArray(L)) nb = L.filter(function (x) { return !x.done; }).length; } catch (e) {}
   var I = {
@@ -27,11 +24,14 @@
   var milieu = page === 'reserves' && !/#scan/.test(hash) ? { href: u('../friscan/#scan'), t: 'Scanner' }
     : page === 'courses' ? { href: u('../friscan/?depuis=courses#scan'), t: 'Scanner' }
     : { href: u('../friscan/#frigo'), t: 'Réserves' };
-  var css = 'body.cko{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;--bar:66px!important}' +
+  var police = 'Nunito,"Segoe UI",Arial,sans-serif';
+  var css = 'html.ckth{font-size:15px!important}body.cko,body.cko button,body.cko input,body.cko select,body.cko textarea,body.cko h1,body.cko h2,body.cko h3,body.cko h4{font-family:' + police + '!important}' +
+    'body.cko{--deco:none!important}' +
+    'body.cko{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;--bar:66px!important}' +
     'body.cko nav[aria-label="Navigation"],body.cko .scanbar,body.cko #sharebar{display:none!important}' +
     'body.cko #toast,body.cko #moToast{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}' +
     'body.cko .ckc-fab,body.cko .chef-f{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}' +
-    '#ckoBar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #d3e6ea;box-shadow:0 -2px 12px rgba(15,107,120,.08);padding:0 4px env(safe-area-inset-bottom,0px);font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
+    '#ckoBar{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #d3e6ea;box-shadow:0 -2px 12px rgba(15,107,120,.08);padding:0 4px env(safe-area-inset-bottom,0px);font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
     '#ckoBar .in{max-width:700px;margin:0 auto;height:66px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}' +
     '#ckoBar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:#5d6f6b;font-size:.8rem;font-weight:700;-webkit-tap-highlight-color:transparent}' +
     '#ckoBar a[aria-current="page"]{color:#0f6b78;font-weight:900}' +
@@ -45,16 +45,19 @@
     '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}';
   function monter() {
     if (document.getElementById('ckoBar')) return;
+    if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }
+    if (/Economica/.test(getComputedStyle(document.body).fontFamily)) document.documentElement.classList.add('ckth');
     var s = document.createElement('style'); s.id = 'ckoCss'; s.textContent = css; document.head.appendChild(s);
     document.body.classList.add('cko');
     var T = [
-      { k: 'accueil', href: u('aujourdhui.html'), t: 'Accueil' },
+      { k: 'accueil', href: u('./'), t: 'Accueil' },
       { k: 'recettes', href: u('../recettes/'), t: 'Recettes' },
       { k: 'mid' },
       { k: 'semaine', href: u('planning.html'), t: 'Semaine' },
       { k: 'courses', href: u('courses.html'), t: 'Courses' }
     ];
-    var n = document.createElement('nav'); n.id = 'ckoBar'; n.setAttribute('aria-label', 'Navigation Cookapli');
+    /* une div (pas une balise nav) : certaines pages cachent leurs « nav » selon la vue */
+    var n = document.createElement('div'); n.id = 'ckoBar'; n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', 'Navigation Cookapli');
     n.innerHTML = '<div class="in">' + T.map(function (x) {
       if (x.k === 'mid') return '<a class="mid" href="' + milieu.href + '"' + (page === 'reserves' && milieu.t === 'Réserves' ? ' aria-current="page"' : '') + '><span class="rond">' + ic('scan') + '</span>' + milieu.t + '</a>';
       return '<a href="' + x.href + '"' + (page === x.k ? ' aria-current="page"' : '') + '>' + ic(x.k) + x.t + (x.k === 'courses' && nb ? '<span class="pas" aria-label="' + nb + ' articles">' + (nb > 99 ? '99+' : nb) + '</span>' : '') + '</a>';
@@ -67,7 +70,7 @@
     });
     /* Semaine : Planificateur · Batch 3 h · Ton menu */
     if (page === 'semaine') {
-      var seg = document.createElement('nav'); seg.id = 'ckoSeg'; seg.setAttribute('aria-label', 'Ma semaine');
+      var seg = document.createElement('div'); seg.id = 'ckoSeg'; seg.setAttribute('role', 'navigation'); seg.setAttribute('aria-label', 'Ma semaine');
       var b = /batch\.html/.test(path);
       seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '>Planificateur</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '>Batch 3 h</a><a href="' + u('../recettes/#equilibre') + '">Ton menu</a>';
       var h = document.querySelector('header');
