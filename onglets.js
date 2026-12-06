@@ -1,0 +1,79 @@
+/* Cookapli — barre d'onglets en bas de toutes les pages (nouvelle présentation, en essai).
+   Active seulement si localStorage « cookapli.design » vaut « onglets » (posé par aujourdhui.html).
+   Onglets : Accueil · Recettes · Réserves (gros bouton, devient « Scanner » sur Mes réserves) · Semaine · Courses. */
+(function () {
+  var actif = false;
+  try { actif = localStorage.getItem('cookapli.design') === 'onglets'; } catch (e) {}
+  if (!actif) return;
+  var src = document.currentScript ? document.currentScript.src : location.href;
+  function u(p) { return new URL(p, src).href; }
+  var path = location.pathname, hash = location.hash;
+  var page = /\/recettes\//.test(path) ? 'recettes'
+    : /\/friscan\//.test(path) ? 'reserves'
+    : /\/(planning|batch)\.html/.test(path) ? 'semaine'
+    : /\/courses\.html/.test(path) ? 'courses'
+    : 'accueil';
+  var nb = 0;
+  try { var L = JSON.parse(localStorage.getItem('cookapli.courses') || '[]'); if (Array.isArray(L)) nb = L.filter(function (x) { return !x.done; }).length; } catch (e) {}
+  var I = {
+    accueil: '<path d="M4 11l8-7 8 7v9H4z"/>',
+    recettes: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 8h6M9 12h6"/>',
+    scan: '<path d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/>',
+    semaine: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+    courses: '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'
+  };
+  function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>'; }
+  /* le gros bouton du milieu : Mes réserves, ou le scanner quand on y est déjà (ou depuis la liste de courses) */
+  var milieu = page === 'reserves' && !/#scan/.test(hash) ? { href: u('../friscan/#scan'), t: 'Scanner' }
+    : page === 'courses' ? { href: u('../friscan/?depuis=courses#scan'), t: 'Scanner' }
+    : { href: u('../friscan/#frigo'), t: 'Réserves' };
+  var css = 'body.cko{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;--bar:66px!important}' +
+    'body.cko nav[aria-label="Navigation"],body.cko .scanbar,body.cko #sharebar{display:none!important}' +
+    'body.cko #toast,body.cko #moToast{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}' +
+    'body.cko .ckc-fab,body.cko .chef-f{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}' +
+    '#ckoBar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #d3e6ea;box-shadow:0 -2px 12px rgba(15,107,120,.08);padding:0 4px env(safe-area-inset-bottom,0px);font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
+    '#ckoBar .in{max-width:700px;margin:0 auto;height:66px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}' +
+    '#ckoBar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:#5d6f6b;font-size:.8rem;font-weight:700;-webkit-tap-highlight-color:transparent}' +
+    '#ckoBar a[aria-current="page"]{color:#0f6b78;font-weight:900}' +
+    '#ckoBar a[aria-current="page"] svg{stroke-width:2.4}' +
+    '#ckoBar a.mid{margin-top:-30px;color:#0f6b78;font-weight:900}' +
+    '#ckoBar a.mid .rond{width:60px;height:60px;border-radius:50%;background:#0f6b78;color:#fff;display:grid;place-items:center;border:4px solid #fff;box-shadow:0 6px 14px rgba(15,107,120,.35)}' +
+    '#ckoBar a.mid .rond svg{width:28px;height:28px}' +
+    '#ckoBar .pas{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c2410c;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center}' +
+    '#ckoSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e3f0f2;border-radius:22px;padding:4px;margin:12px auto 0;max-width:668px;width:calc(100% - 32px);box-sizing:border-box;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
+    '#ckoSeg a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none}' +
+    '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}';
+  function monter() {
+    if (document.getElementById('ckoBar')) return;
+    var s = document.createElement('style'); s.id = 'ckoCss'; s.textContent = css; document.head.appendChild(s);
+    document.body.classList.add('cko');
+    var T = [
+      { k: 'accueil', href: u('aujourdhui.html'), t: 'Accueil' },
+      { k: 'recettes', href: u('../recettes/'), t: 'Recettes' },
+      { k: 'mid' },
+      { k: 'semaine', href: u('planning.html'), t: 'Semaine' },
+      { k: 'courses', href: u('courses.html'), t: 'Courses' }
+    ];
+    var n = document.createElement('nav'); n.id = 'ckoBar'; n.setAttribute('aria-label', 'Navigation Cookapli');
+    n.innerHTML = '<div class="in">' + T.map(function (x) {
+      if (x.k === 'mid') return '<a class="mid" href="' + milieu.href + '"' + (page === 'reserves' && milieu.t === 'Réserves' ? ' aria-current="page"' : '') + '><span class="rond">' + ic('scan') + '</span>' + milieu.t + '</a>';
+      return '<a href="' + x.href + '"' + (page === x.k ? ' aria-current="page"' : '') + '>' + ic(x.k) + x.t + (x.k === 'courses' && nb ? '<span class="pas" aria-label="' + nb + ' articles">' + (nb > 99 ? '99+' : nb) + '</span>' : '') + '</a>';
+    }).join('') + '</div>';
+    document.body.appendChild(n);
+    /* Mes réserves est une seule page à plusieurs vues : le bouton du milieu suit la vue */
+    if (page === 'reserves') addEventListener('hashchange', function () {
+      var a = n.querySelector('a.mid'), sc = /#scan/.test(location.hash);
+      a.href = sc ? u('../friscan/#frigo') : u('../friscan/#scan'); a.lastChild.textContent = sc ? 'Réserves' : 'Scanner';
+    });
+    /* Semaine : Planificateur · Batch 3 h · Ton menu */
+    if (page === 'semaine') {
+      var seg = document.createElement('nav'); seg.id = 'ckoSeg'; seg.setAttribute('aria-label', 'Ma semaine');
+      var b = /batch\.html/.test(path);
+      seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '>Planificateur</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '>Batch 3 h</a><a href="' + u('../recettes/#equilibre') + '">Ton menu</a>';
+      var h = document.querySelector('header');
+      if (h && h.parentNode) h.parentNode.insertBefore(seg, h.nextSibling); else document.body.insertBefore(seg, document.body.firstChild);
+    }
+  }
+  if (document.body) monter(); else document.addEventListener('DOMContentLoaded', monter);
+  window.CookOnglets = { actif: true };
+})();
