@@ -68,6 +68,10 @@
     '#ckoSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e3f0f2;border-radius:22px;padding:4px;margin:12px auto 0;max-width:668px;width:calc(100% - 32px);box-sizing:border-box;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
     '#ckoSeg a{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:52px;padding:4px 2px;line-height:1.1;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none}' +
     '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}' +
+    /* 06/12/2026 : guidage vocal des chefs, juste sous « Préparation » dans toutes les fiches */
+    '.fchef{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;background:#e3f6f8;border:0;border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;font-family:Nunito,"Segoe UI",Arial,sans-serif;color:#1f2a24}' +
+    '.fchef .fc-i{flex:none;width:44px;height:44px;border-radius:50%;background:#0f6b78;display:grid;place-items:center}.fchef .fc-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}' +
+    '.fchef b{font-size:1.05rem;font-weight:900;color:#0b4f59}.fchef small{font-size:.88rem;font-weight:700;color:#3d5559}' +
     /* 06/12/2026 : un seul lien retour, identique sur toutes les pages qui ramènent au Livre de recettes */
     '.ckback{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;border:2px solid #0f6b78;color:#0f6b78!important;font:900 1rem/1 Nunito,"Segoe UI",Arial,sans-serif!important;text-decoration:none!important;cursor:pointer;box-sizing:border-box}' +
     '.ckback svg{flex:none}.ckhead{margin:0 0 14px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}' +
