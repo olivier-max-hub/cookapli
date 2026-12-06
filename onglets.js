@@ -31,7 +31,10 @@
     'body.cko nav[aria-label="Navigation"],body.cko .scanbar,body.cko #sharebar{display:none!important}' +
     'body.cko #toast,body.cko #moToast{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}' +
     /* plus de bouton « Commentaire » flottant : le lien « Laisser un commentaire » en bas de chaque page suffit */
-    'body.cko .ckc-fab,body.cko .chef-f{display:none!important}' +
+    /* en-têtes au design de l'accueil : coins arrondis, plus de lien « ← Cookapli » (l'onglet Accueil le remplace) */
+    'body.cko header,body.cko .hdr{border-radius:0 0 24px 24px}body.cko .hdr{padding-top:16px!important;padding-bottom:16px!important}' +
+    'body.cko a.home[href$="cookapli/"],body.cko a.back[href="./"],body.cko a.retour[href="./"]{display:none!important}' +
+    'body.cko .ckc-fab,body.cko .chef-f,body.cko #toqueH,body.cko .ckc-toque,body.cko .ckc-tete{display:none!important}' +
     /* fiche recette : la barre « aux courses / mode cuisine » s'ajoute au-dessus des onglets */
     'body.cko.view-recipe,body.cko:has(#v-recette:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;background:#fff!important}' +
     'body.cko.view-recipe .ckc-fab,body.cko.view-recipe .chef-f,body.cko:has(#v-recette:not([hidden])) .ckc-fab,body.cko:has(#v-recette:not([hidden])) .chef-f,body.cko.view-recipe #toast,body.cko:has(#v-recette:not([hidden])) #toast{bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}' +

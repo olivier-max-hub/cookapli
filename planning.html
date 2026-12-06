@@ -131,7 +131,7 @@ p{margin:0}
 </header>
 <main class="gut"><div class="wrap stack">
   <div class="card stack">
-    <p class="lead">Pour chaque repas, ajoute une entrée, un plat et un dessert : une recette Cookapli ou ton propre plat. Touche une recette pour l’ouvrir, «&nbsp;Modifier&nbsp;» pour la changer.</p>
+    <p class="lead">Pour chaque repas, ajoute une entrée, un plat, un accompagnement et un dessert : une recette Cookapli ou ton propre plat. Touche une recette pour l’ouvrir, «&nbsp;Modifier&nbsp;» pour la changer.</p>
     <p class="note" id="filtres" hidden></p>
     <div class="top"><span class="compte" id="compte"></span><button type="button" class="btn danger small" id="vider">Vider la semaine</button></div>
   </div>
@@ -172,7 +172,7 @@ function toast(m,annuler){var t=$("toast");t.innerHTML="";var s=document.createE
   t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},annuler?6000:3500)}
 
 var JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"],REPAS=[["midi","☀️","Midi"],["soir","🌙","Soir"]];
-var PLATS=[["e","Entrée","une entrée","entree"],["p","Plat","un plat","plat"],["d","Dessert","un dessert","dessert"]];
+var PLATS=[["e","Entrée","une entrée","entree"],["p","Plat","un plat","plat"],["a","Accompagnement","un accompagnement","accomp"],["d","Dessert","un dessert","dessert"]];
 var KEY="cookapli.planning",P=lsGet(KEY,null);if(!P||!P.j)P={v:2,j:{}};
 /* version 1 : un seul plat par repas → il devient le « plat » du repas */
 if(P.v!==2){Object.keys(P.j).forEach(function(d){["midi","soir"].forEach(function(m){var o=P.j[d][m];if(o&&o.k)P.j[d][m]={p:o}})});P.v=2;lsSet(KEY,P)}
@@ -292,6 +292,6 @@ if(window.CookBudget&&CookBudget.charger)CookBudget.charger().then(function(){if
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 <script src="commentaire.js?v=6" data-context="Cookapli · Planificateur semaine" defer></script>
-<script src="onglets.js?v=5"></script>
+<script src="onglets.js?v=7"></script>
 </body>
 </html>

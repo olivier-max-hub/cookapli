@@ -14,9 +14,9 @@
     batch: ['🍱', 'Batch cooking 3 h', 'tes repas de la semaine prêts le week-end']
   };
   var ICF = { vege: '🥕', vegan: '🌱', gluten: '🌾', coque: '🌰', arachide: '🥜', poisson: '🐟', fruitsmer: '🦐' };
-  var CSS = '.mo h2{margin:0 0 4px;font-size:1.2rem;color:#0f6b78;font-weight:800}.mo section{margin:0 0 18px}' +
-    '.mo-chips{display:flex;flex-wrap:wrap;gap:8px}.mo-chip{border:2px solid #0f6b78;background:#fff;color:#0f6b78;border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:44px}' +
-    '.mo-chip[aria-pressed="true"]{background:#0f6b78;color:#fff}' +
+  var CSS = '.mo h2{margin:0 0 8px;font-size:1.25rem;color:#0b4f59;font-weight:900}.mo section{margin:0 0 14px;background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px}' +
+    '.mo-chips{display:flex;flex-wrap:wrap;gap:8px}.mo-chip{border:2px solid #e3f6f8;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:44px}' +
+    '.mo-chip[aria-pressed="true"]{background:#0f6b78;border-color:#0f6b78;color:#fff}' +
     '.mo-bientot .mo-l{cursor:default;opacity:.85}.mo-soon{flex:none;background:#0f6b78;color:#fff;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:800}' +
     '.mo-list{list-style:none;margin:0;padding:0 2px;display:flex;flex-direction:column}.mo-list li{border-bottom:1px solid rgba(15,107,120,.14)}.mo-list li:last-child{border-bottom:0}' +
     '.mo-l{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}.mo-i{flex:none;width:28px;text-align:center;font-size:1.25rem;line-height:1}' +
