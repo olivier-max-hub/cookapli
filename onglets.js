@@ -67,7 +67,13 @@
     '#ckoBar .pas{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c2410c;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center}' +
     '#ckoSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e3f0f2;border-radius:22px;padding:4px;margin:12px auto 0;max-width:668px;width:calc(100% - 32px);box-sizing:border-box;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
     '#ckoSeg a{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:52px;padding:4px 2px;line-height:1.1;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none}' +
-    '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}';
+    '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}' +
+    /* 06/12/2026 : un seul lien retour, identique sur toutes les pages qui ramènent au Livre de recettes */
+    '.ckback{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;border:2px solid #0f6b78;color:#0f6b78!important;font:900 1rem/1 Nunito,"Segoe UI",Arial,sans-serif!important;text-decoration:none!important;cursor:pointer;box-sizing:border-box}' +
+    '.ckback svg{flex:none}.ckhead{margin:0 0 14px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}' +
+    '.cktitre{margin:0!important;font:900 1.45rem/1.15 Nunito,"Segoe UI",Arial,sans-serif!important;color:#0b4f59!important;border:0!important;padding:0!important;background:none!important}.cktitre::before,.cktitre::after{display:none!important}.cksous{margin:-6px 0 0!important;color:#3d5559;font-weight:700;font-size:.95rem}';
+  /* lien retour commun : CookRetour("Livre de recettes", "../recettes/") */
+  window.CookRetour = function (txt, href) { return '<a class="ckback" href="' + href + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' + txt + '</a>'; };
   function monter() {
     if (document.getElementById('ckoBar')) return;
     if (!document.querySelector('link[href*="family=Nunito"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap'; document.head.appendChild(l); }

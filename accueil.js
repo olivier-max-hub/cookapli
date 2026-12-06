@@ -10,7 +10,7 @@
     { id: 'quecuisiner', href: '../recettes/', n: 'Des recettes pour toi', sel: '#t-cook', depuis: 1 },
     { id: 'planif', href: 'planning.html', n: 'Planificateur semaine', sel: '#t-planif', depuis: 92 },
     { id: 'chrono', href: '../friscan/#chrono', n: 'Max 30 min', sel: '#t-chrono', depuis: 1 },
-    { id: 'antigaspi', n: 'Zéro gaspi', sel: '#t-gaspi', depuis: 1, bientot: 1 },
+    { id: 'antigaspi', href: 'anti-gaspi.html', n: 'Zéro gaspi', sel: '#t-gaspi', depuis: 1 },
     { id: 'calendrier', href: 'saisons.html', n: 'Calendrier des saisons', sel: '#t-saisons', depuis: 116 },
     { id: 'courses', href: 'courses.html', n: 'Courses auto', sel: '#t-courses', depuis: 1 },
     { id: 'equilibre', href: '../recettes/#equilibre', n: 'Ton menu', sel: '#t-equilibre', depuis: 1 },
@@ -24,7 +24,7 @@
      Les formules payantes (Cookapli+, Premium) viendront s'ajouter par-dessus. */
   var BASE = ['reserves', 'quecuisiner', 'planif', 'batch', 'chrono', 'courses', 'livre', 'inspiration'];
   var PROFILS = [
-    { id: 'base', n: 'Profil de base', sub: 'Tous les outils essentiels de Cookapli', blocs: BASE }
+    { id: 'base', n: 'Mon tablier', sub: 'Tous les outils essentiels de Cookapli', blocs: BASE }
   ];
   var OPTIONS = [
     { id: 'debutant', n: 'Je débute', sub: 'Des recettes simples : pas de recette difficile dans tes menus' },

@@ -6,7 +6,7 @@
     quecuisiner: ['🍳', 'Des recettes pour toi', 'ce que tu peux cuisiner avec tes réserves'],
     planif: ['🗓️', 'Planificateur semaine', 'tes repas du lundi au dimanche, midi et soir'],
     chrono: ['⏱️', 'Max 30 min', 'des recettes prêtes en 30 minutes'],
-    antigaspi: ['♻️', 'Zéro gaspi', "on cuisine d'abord ce qui doit partir vite"],
+    antigaspi: ['♻️', 'Zéro gaspi', 'des fiches pratiques pour utiliser ce que tu as déjà'],
     celebrations: ['🎉', 'Repas de fête', 'des menus pour les grandes occasions'],
     calendrier: ['📅', 'Calendrier des saisons', 'les fruits et légumes de chaque saison'],
     courses: ['🛒', 'Courses auto', 'en un clic, ce qui manque pour ta recette'],
@@ -50,7 +50,7 @@
     var lu = A.lire(), vierge = !lu || !lu.choisi;
     var s = vierge ? A.neuf({}) : lu; if (vierge) s.choisi = false;
     box.classList.add('mo'); box.innerHTML = '';
-    var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">🍽️</span><span class="mo-t"><b>Profil de base</b><small>Tous les outils essentiels, pour tout le monde</small></span><span class="mo-actif">Actif</span></div><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
+    var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">🧑‍🍳</span><span class="mo-t"><b>Mon tablier</b><small>Tous les outils essentiels, enfilés et prêts à cuisiner</small></span><span class="mo-actif">Actif</span></div><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
       so = el('section', null, '<h2>Les outils de ton accueil</h2><ul class="mo-list"></ul>'),
       sa = el('section', null, '<h2>Les autres outils pour t\'aider</h2><ul class="mo-list"></ul>'),
       sb = el('section', null, '<h2>Bientôt disponible</h2><ul class="mo-list mo-bientot"></ul>'),
