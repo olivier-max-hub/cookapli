@@ -12,13 +12,15 @@
   var ds = me.dataset || {};
   var URL_ = ""; try { URL_ = (typeof MES_RECETTES !== "undefined" && MES_RECETTES.comment) || ""; } catch (x) {}
   if (!URL_) return;
-  var TETE = ds.mode === "tete";
+  /* 06/12/2026 : plus aucun bouton commentaire en haut de page ni flottant ; seulement le lien en bas de page */
+  var TETE = false;
   var CTX = ds.context || document.title || "Cookapli";
   var TOQUE = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g stroke="#0f6b78" stroke-width="3" stroke-linejoin="round"><circle cx="30" cy="27" r="16" fill="#fff"/><circle cx="50" cy="19" r="19" fill="#fff"/><circle cx="70" cy="27" r="16" fill="#fff"/><circle cx="50" cy="66" r="28" fill="#fbd9b5"/><rect x="25" y="36" width="50" height="14" rx="5" fill="#d9f0f3"/></g><circle cx="40" cy="65" r="3.2" fill="#1f2a24"/><circle cx="60" cy="65" r="3.2" fill="#1f2a24"/><circle cx="33" cy="73" r="4" fill="#f6a6a0" opacity=".75"/><circle cx="67" cy="73" r="4" fill="#f6a6a0" opacity=".75"/><path d="M38 75Q50 89 62 75" fill="none" stroke="#1f2a24" stroke-width="3" stroke-linecap="round"/></svg><span>Commentaire</span>';
   var PRIV = "Confidentialité : ton commentaire et ton adresse e-mail restent privés, aucun autre visiteur ne les voit. Ton adresse sert uniquement à te répondre et à t’envoyer un e-mail de remerciement, puis elle est supprimée après 24 heures. Tu peux demander la suppression de ton message à tout moment." + (ds.extra ? " " + ds.extra : "") + " Pour toute autre question, tu peux envoyer un message à ";
 
   var css = document.createElement("style");
   css.textContent =
+    ".ckc-toque,.ckc-fab,.ckc-tete,.ckc-pop{display:none!important}" +
     ".ckc-wrap{max-width:560px;margin:18px auto 8px;padding:0 16px}" +
     ".ckc-wrap .cm{display:grid;gap:10px;justify-items:center;font:1rem/1.5 Economica,'Arial Narrow',Arial,sans-serif;color:#1f2a24}" +
     ".ckc-wrap .cm.open{justify-items:stretch;padding:18px;background:#fff;border:1px solid #d3e6ea;border-radius:22px}" +
