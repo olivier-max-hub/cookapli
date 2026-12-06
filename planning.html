@@ -120,6 +120,12 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media (max-width:380px){.repas{grid-template-columns:62px 1fr}.slot .ph{width:46px;height:46px}}
 .crf{margin:6px 0 0;font-size:.85rem;color:#fff}.crf .cr{margin-right:4px}
+/* 06/12/2026 : couleurs alternées à chaque repas (midi jaune pâle, soir lavande pâle), toute la ligne */
+.repas.midi .items,.repas.midi .slot{background:#fffaeb}
+.repas.soir .items,.repas.soir .slot{background:#f4f3fe}
+.repas.midi .slot .go:hover{background:#fff4d6}.repas.soir .slot .go:hover{background:#ebe9fc}
+.repas.midi{border-top:2px solid var(--midi-b)}.repas.soir{border-top:2px solid var(--soir-b)}
+.repas:first-of-type{border-top:0}
 </style>
 </head>
 <body>
