@@ -120,12 +120,15 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media (max-width:380px){.repas{grid-template-columns:62px 1fr}.slot .ph{width:46px;height:46px}}
 .crf{margin:6px 0 0;font-size:.85rem;color:#fff}.crf .cr{margin-right:4px}
-/* 06/12/2026 : couleurs alternées à chaque repas (midi jaune pâle, soir lavande pâle), toute la ligne */
-.repas.midi .items,.repas.midi .slot{background:#fffaeb}
-.repas.soir .items,.repas.soir .slot{background:#f4f3fe}
-.repas.midi .slot .go:hover{background:#fff4d6}.repas.soir .slot .go:hover{background:#ebe9fc}
-.repas.midi{border-top:2px solid var(--midi-b)}.repas.soir{border-top:2px solid var(--soir-b)}
-.repas:first-of-type{border-top:0}
+/* 06/12/2026 : couleurs alternées à chaque plat du repas : entrée blanc, plat vert, accompagnement blanc, dessert vert */
+.ajout[data-c="e"],.ajout[data-c="a"]{background:#fff;border-color:var(--acc);color:var(--acc)}
+.ajout[data-c="p"],.ajout[data-c="d"]{background:#1f7a43;border-color:#1f7a43;color:#fff}
+.slot.c-e,.slot.c-a{background:#fff}
+.slot.c-p,.slot.c-d{background:#e6f5ea}
+.slot.c-p .go:hover,.slot.c-d .go:hover{background:#d8efdf}
+.repas.soir{border-top:2px solid var(--soir-b)}
+/* l'en-tête remonte avec la page, comme sur l'accueil */
+.hdr{position:relative!important;top:auto!important}
 </style>
 </head>
 <body>
@@ -240,8 +243,8 @@ function dessiner(){var box=$("semaine"),h="",n=0;
         if(!v){ajouts+='<button type="button" class="ajout'+(C[0]==="p"?" pl":"")+'" data-d="'+d+'" data-m="'+R[0]+'" data-c="'+C[0]+'">+ Ajouter '+C[2]+"</button>";return}
         var x=trouver(v),dm=' data-d="'+d+'" data-m="'+R[0]+'" data-c="'+C[0]+'"',lib=j+" "+R[2].toLowerCase()+", "+C[1].toLowerCase()+" : "+esc(v.n);
         /* recette Cookapli : on touche le plat pour ouvrir la recette ; « Modifier » à droite pour en choisir une autre */
-        if(x)h+='<div class="slot rec"><a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette">'+vignette(x)+'<span class="tx"><span class="crs">'+C[1]+"</span><b>"+esc(v.n)+"</b>"+tagsDe(v,x)+'<span class="voir">📖 Voir la recette ›</span></span></a><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️<span>Modifier</span></button></div>';
-        else h+='<button type="button" class="slot"'+dm+' aria-label="'+lib+', modifier">'+vignette(x,v.k==="p"?"✏️":null)+'<span class="tx"><span class="crs">'+C[1]+"</span><b>"+esc(v.n)+"</b>"+tagsDe(v,x)+'</span><span class="mod">✏️<span>Modifier</span></span></button>'});
+        if(x)h+='<div class="slot rec c-'+C[0]+'"><a class="go" href="'+esc(x.url)+'" aria-label="'+lib+', voir la recette">'+vignette(x)+'<span class="tx"><span class="crs">'+C[1]+"</span><b>"+esc(v.n)+"</b>"+tagsDe(v,x)+'<span class="voir">📖 Voir la recette ›</span></span></a><button type="button" class="mod"'+dm+' aria-label="'+lib+', modifier">✏️<span>Modifier</span></button></div>';
+        else h+='<button type="button" class="slot c-'+C[0]+'"'+dm+' aria-label="'+lib+', modifier">'+vignette(x,v.k==="p"?"✏️":null)+'<span class="tx"><span class="crs">'+C[1]+"</span><b>"+esc(v.n)+"</b>"+tagsDe(v,x)+'</span><span class="mod">✏️<span>Modifier</span></span></button>'});
       h+=(ajouts?'<div class="ajouts">'+ajouts+"</div>":"")+"</div></div>"});
     h+="</section>"});
   box.innerHTML=h;$("compte").textContent=n+" repas planifié"+(n>1?"s":"")+" sur 14";$("vider").hidden=!n}
