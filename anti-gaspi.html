@@ -176,7 +176,7 @@ const LIENS = {
   courses:{txt:"🛒 Ouvrir ma liste de courses", href:"courses.html"}
 };
 
-const CATS = ["Toutes","Conserver","Restes","Épluchures","Fruits","Organisation","Sécurité"];
+const CATS_AG = ["Toutes","Conserver","Restes","Épluchures","Fruits","Organisation","Sécurité"];
 let cat = "Toutes";
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").trim();
 const $ = id => document.getElementById(id);
@@ -236,7 +236,7 @@ function ouvrir(id){
 }
 function fermer(){ $("voile").classList.remove("ouvert"); history.replaceState(null,"",location.pathname+location.search); }
 
-$("puces").innerHTML = CATS.map(c=>`<button class="puce${c===cat?" on":""}" data-cat="${c}">${c}</button>`).join("");
+$("puces").innerHTML = CATS_AG.map(c=>`<button class="puce${c===cat?" on":""}" data-cat="${c}">${c}</button>`).join("");
 $("puces").addEventListener("click", e => {
   const b = e.target.closest(".puce"); if(!b) return;
   cat = b.dataset.cat;
@@ -261,7 +261,7 @@ afficher();
 if(location.hash.length>1) ouvrir(location.hash.slice(1));
 </script>
 <script src="../friscan/data.js?v=26"></script>
-<script src="commentaire.js?v=6" data-mode="tete" data-header=".top" data-place="fin" data-context="Cookapli · Anti-gaspi" defer></script>
-<script src="onglets.js?v=4"></script>
+<script src="commentaire.js?v=6" data-context="Cookapli · Anti-gaspi" defer></script>
+<script src="onglets.js?v=5"></script>
 </body>
 </html>
