@@ -17,7 +17,7 @@
   var CSS = '.mo h2{margin:0 0 8px;font-size:1.25rem;color:#0b4f59;font-weight:900}.mo section{margin:0 0 14px;background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px}' +
     '.mo-chips{display:flex;flex-wrap:wrap;gap:8px}.mo-chip{border:2px solid #e3f6f8;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:44px}' +
     '.mo-chip[aria-pressed="true"]{background:#0f6b78;border-color:#0f6b78;color:#fff}' +
-    '.mo-bientot .mo-l{cursor:default;opacity:.85}.mo-soon{flex:none;background:#0f6b78;color:#fff;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:800}' +
+    '.mo-cr{display:block;margin:2px 0 1px}.mo-bientot .mo-l{cursor:default;opacity:.85}.mo-soon{flex:none;background:#0f6b78;color:#fff;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:800}' +
     '.mo-list{list-style:none;margin:0;padding:0 2px;display:flex;flex-direction:column}.mo-list li{border-bottom:1px solid rgba(15,107,120,.14)}.mo-list li:last-child{border-bottom:0}' +
     '.mo-l{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}.mo-i{flex:none;width:28px;text-align:center;font-size:1.25rem;line-height:1}' +
     '.mo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.mo-t b{font-size:1.05rem;font-weight:800;color:#0b4f59;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -36,9 +36,11 @@
     t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 4000);
   }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function ligne(ic, titre, sous, coche, onchange) {
+  /* couronne argent (Cookapli+) ou or (Premium) sous le nom des futures options payantes (feuille de route, 01/12/2026) */
+  function couronne(l, id) { var bd = window.CookFormules && id ? CookFormules.badge(id) : ''; if (bd) l.querySelector('small').insertAdjacentHTML('beforebegin', '<span class="mo-cr">' + bd + '</span>'); }
+  function ligne(ic, titre, sous, coche, onchange, id) {
     var li = el('li'), l = el('label', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span><input type="checkbox" class="mo-c">');
-    l.querySelector('.mo-i').innerHTML = ic; l.querySelector('b').textContent = titre; l.querySelector('small').textContent = sous;
+    l.querySelector('.mo-i').innerHTML = ic; l.querySelector('b').textContent = titre; l.querySelector('small').textContent = sous; couronne(l, id);
     var c = l.querySelector('input'); c.checked = coche; c.onchange = function () { onchange(c.checked); }; li.appendChild(l); return li;
   }
   function monter(box, opt) {
@@ -69,10 +71,10 @@
       var BB = sb.querySelector('ul'); BB.textContent = '';
       A.BLOCS.filter(function (b) { return b.bientot; }).forEach(function (b) { var o = OUTILS[b.id]; if (!o) return;
         var li = el('li'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span><span class="mo-soon">Bientôt</span>');
-        l.querySelector('.mo-i').innerHTML = o[0]; l.querySelector('b').textContent = o[1]; l.querySelector('small').textContent = o[2]; li.appendChild(l); BB.appendChild(li); });
+        l.querySelector('.mo-i').innerHTML = o[0]; l.querySelector('b').textContent = o[1]; l.querySelector('small').textContent = o[2]; couronne(l, b.id); li.appendChild(l); BB.appendChild(li); });
       sb.hidden = !BB.children.length;
       s.blocs.forEach(function (x) { var o = OUTILS[x.id], bx = A.bloc(x.id); if (!o || (bx && bx.bientot)) return;
-        (prof.indexOf(x.id) >= 0 ? BP : BA).appendChild(ligne(o[0], o[1], o[2], x.on, function (v) { x.on = v; s.perso = true; vierge = false; A.ecrire(s); toast("C'est noté. Ton accueil te ressemble"); signal('outil'); }));
+        (prof.indexOf(x.id) >= 0 ? BP : BA).appendChild(ligne(o[0], o[1], o[2], x.on, function (v) { x.on = v; s.perso = true; vierge = false; A.ecrire(s); toast("C'est noté. Ton accueil te ressemble"); signal('outil'); }, x.id));
       });
       sa.hidden = !BA.children.length;
     }

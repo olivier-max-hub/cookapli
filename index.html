@@ -24,10 +24,11 @@ a{color:var(--acc)}
 .top .l1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .top b.logo{display:block;font-size:1.6rem;font-weight:900;letter-spacing:-.3px;line-height:1.1}
 .top small{display:block;font-size:.95rem;opacity:.9;font-weight:600}
-.moi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:800;text-decoration:none;font-size:.95rem}
+.moi{flex:none;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:800;text-decoration:none;font-size:.95rem}
 .jai{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 14px;border-radius:26px;background:#fff}
 .jai input{flex:1;min-width:0;border:0;background:transparent;font:700 1.08rem Nunito,sans-serif;color:var(--ink);outline:none;height:100%}
 .jai input::placeholder{color:#6a7c78}
+.jai .micv{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#f08a24;display:grid;place-items:center;cursor:pointer}
 .jai .nres{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;background:var(--pale);color:var(--deep);font-size:.88rem;font-weight:900;text-decoration:none;white-space:nowrap}
 .sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.18);overflow:hidden}
 .sugg button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 14px;border:0;border-bottom:1px solid #eef3f4;background:#fff;font:700 1rem Nunito,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
@@ -63,6 +64,7 @@ h2{margin:0;font-size:1.3rem;font-weight:900;color:var(--deep)}
 .vite span{flex:1;font-weight:800}
 .vite b{font-weight:900}
 .racc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.racc .cr{margin-top:-2px}
 .racc a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-weight:800;font-size:.88rem;text-align:center;line-height:1.15;min-height:44px}
 .racc .r{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--acc)}
 .racc .r.o{background:#fff1e2;color:#b05a10}.racc .r.g{background:#e9f6e2;color:#2b5a1f}
@@ -80,6 +82,10 @@ footer a{font-weight:800}
 #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);width:min(520px,calc(100% - 32px));background:#fff;border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+.crs2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;font-weight:700;color:var(--mute)}
+#coucou{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:6px 16px 6px 8px;box-shadow:0 10px 28px rgba(0,0,0,.2);font-weight:900;color:var(--deep);opacity:0;transition:opacity .3s,transform .3s;z-index:45;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
+#coucou.on{opacity:1;transform:translate(-50%,0)}#coucou img{width:56px;height:auto}
+@media (prefers-reduced-motion:reduce){#coucou{transition:none}}
 </style>
 </head>
 <body>
@@ -87,11 +93,13 @@ footer a{font-weight:800}
   <div class="wrap">
     <div class="l1">
       <div><b class="logo">Cookapli</b><small id="sousTitre">Bonjour</small></div>
-      <a class="moi" href="perso.html" aria-label="Mes outils et mon profil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></a>
+      <span style="display:flex;gap:8px"><button type="button" class="moi" id="partager" aria-label="Partager Cookapli"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
+      <a class="moi" href="perso.html" aria-label="Mes outils et mon profil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></a></span>
     </div>
     <form class="jai" id="jai" role="search" autocomplete="off">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f6b78" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       <input id="jaiIn" type="search" enterkeyhint="done" placeholder="J'ai… courgette, œufs, riz" aria-label="Ajoute un produit à tes réserves">
+      <button type="button" class="micv" id="micv" data-voix aria-label="Ajouter ou retirer des ingrédients à la voix" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
       <a class="nres" id="nres" href="../friscan/#frigo">Mes réserves</a>
       <div class="sugg" id="sugg" hidden></div>
     </form>
@@ -117,17 +125,12 @@ footer a{font-weight:800}
 
   <a class="vite" id="vite" href="../friscan/#recettes" hidden></a>
 
-  <section aria-labelledby="hRacc">
+  <section aria-labelledby="hRacc" id="secRacc">
     <h2 id="hRacc" style="margin-bottom:10px">Tes raccourcis</h2>
-    <div class="racc">
-      <a href="../friscan/#chrono"><span class="r o"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg></span>Max 30 min</a>
-      <a href="batch.html"><span class="r"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M8 5h8l1 4H7z"/></svg></span>Batch 3 h</a>
-      <a href="../recettes/#equilibre"><span class="r g"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h3l2-5 4 10 2-5h3"/></svg></span>Ton menu</a>
-      <a href="saisons.html"><span class="r o"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/></svg></span>Saisons</a>
-    </div>
+    <div class="racc" id="racc"></div>
   </section>
 
-  <section aria-labelledby="hSais">
+  <section aria-labelledby="hSais" id="secSais">
     <div class="sh" style="justify-content:center"><h2 id="hSais">Inspiration de saison</h2></div>
     <div class="grid2" id="sais"></div>
   </section>
@@ -135,7 +138,7 @@ footer a{font-weight:800}
   <footer>
     <span>Cookapli ne propose que des recettes réelles, testées en cuisine.</span>
     <a href="presentation.html?vitrine=1">Découvrir Cookapli en images</a>
-    <span>Cookapli · version 123</span>
+    <span>Cookapli · version 124</span>
   </footer>
 </div></main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -145,7 +148,8 @@ footer a{font-weight:800}
 <script src="filtres.js?v=3"></script>
 <script src="accueil.js?v=16"></script>
 <script src="saison.js?v=2"></script>
-<script src="onglets.js?v=7"></script>
+<script src="onglets.js?v=8"></script>
+<script src="../friscan/qte.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -211,7 +215,7 @@ function ceSoir(){var P=lg("cookapli.planning",null),x=P&&P.j&&P.j[jour]&&P.j[jo
       return{n:r2?r2.n:null,nk:nk,r:r2,url:"batch.html",st:jour<=1?"Batch : au frigo, à réchauffer":"Batch : sorti du congélateur hier soir ?",cls:jour<=1?"":"cong"}}}}
   return null}
 function dessinerSoir(){var s=ceSoir(),el=$("soir");
-  if(!s){el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu ce soir</b><p>Prépare ta semaine pour que le repas soit prêt, ou cuisine avec ce que tu as.</p><div class="btns"><a class="btn" href="planning.html">Planifier ma semaine</a><a class="btn alt" href="batch.html">Batch cooking 3 h</a></div></div>';return}
+  if(!s){el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu ce soir</b><p>Prépare ta semaine pour que le repas soit prêt, ou cuisine avec ce que tu as.</p><div class="btns"><a class="btn" href="planning.html">Planifier ma semaine</a><a class="btn alt" href="batch.html">Batch cooking 3 h</a></div><div class="crs2">'+(window.CookFormules?CookFormules.badge("plus")+' planificateur · '+CookFormules.badge("premium")+' batch cooking':'')+'</div></div>';return}
   var nom=s.n;
   if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=2").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
   el.innerHTML='<a class="card soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="../friscan/'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">Ce soir</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'}
@@ -223,11 +227,31 @@ function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
   var R=RECETTES.filter(function(r){return r.img&&okR(r)}).map(function(r){var req=r.ing.filter(function(x){return !x[2]}),miss=req.filter(function(x){return !have(x[0])});
     return{r:r,miss:miss.length,urg:r.ing.some(function(x){return urgents.indexOf(x[0])>=0}),used:r.ing.filter(function(x){return inFridge(x[0])}).length}});
   var poss=R.filter(function(x){return !x.miss&&x.used}),presque=R.filter(function(x){return x.miss===1&&x.used});
-  var liste=poss.length?melange(poss.slice()).sort(function(a,b){return (b.urg?1:0)-(a.urg?1:0)}).slice(0,2):[];if(liste.length<2)liste=liste.concat(melange(presque.slice()).slice(0,2-liste.length));
+  var liste=poss.length?trier(poss).slice(0,2):[];if(liste.length<2)liste=liste.concat(trier(presque).slice(0,2-liste.length));
   $("voirPoss").href=poss.length?"../friscan/#possibles":"../friscan/#presque";$("voirPoss").textContent="Voir tout";
   $("hPoss").textContent=poss.length?"Tu peux cuisiner maintenant":"Il ne manque presque rien";
   if(!liste.length){el.innerHTML='<div class="card vide2">Pas encore de recette complète avec tes réserves. <a href="../friscan/#presque">Voir les recettes presque prêtes</a></div>';return}
   el.innerHTML='<div class="grid2">'+liste.map(function(x){var r=x.r;return '<a class="card rc" href="../friscan/#r-'+esc(r.id)+'">'+img(r)+'<span class="tx"><b>'+esc(r.n)+'</b><span class="pills">'+pills(r)+'</span><span class="'+(x.miss?"ko":"ok")+'">'+(x.miss?"Il manque 1 ingrédient":x.urg?"Finit un produit à consommer vite":"Tout est dans tes réserves")+'</span></span></a>'}).join("")+'</div>'}
+
+/* ordre des recettes (feuille de route, 26/11) : ce qui finit un produit urgent, puis la saison, puis le tri du profil
+   (Petit budget = la moins chère d'abord, Équilibre alimentaire = la moins calorique d'abord, sinon au hasard) */
+function trier(L){var S=window.CookSaison,pid=st&&st.profil;
+  var cle=function(r){try{if(pid==="antigaspi"){var b=CookBudget.pret()&&CookBudget.recetteFriscan(r,ING);return b?b.pp:99}if(pid==="equilibre")return CookBudget.kcalFriscan(r,ING)||9999}catch(e){}return 0};
+  return melange(L.slice()).map(function(x){return{x:x,u:x.urg?0:1,s:S&&S.ok(S.texteRapide(x.r,ING))?0:1,k:cle(x.r)}}).sort(function(a,b){return a.u-b.u||a.s-b.s||a.k-b.k}).map(function(o){return o.x})}
+
+/* ---------- tes raccourcis : les outils de ton profil (5 au plus), avec la couronne des futures formules ---------- */
+function dessinerRacc(){var IC={planif:['','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>','planning.html','Planificateur'],
+  batch:['','<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M8 5h8l1 4H7z"/>','batch.html','Batch 3 h'],
+  chrono:['o','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>','../friscan/#chrono','Max 30 min'],
+  equilibre:['g','<path d="M5 12h3l2-5 4 10 2-5h3"/>','../recettes/#equilibre','Ton menu'],
+  calendrier:['o','<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>','saisons.html','Saisons']};
+  var A=window.CookAccueil,blocs=st&&st.blocs?st.blocs:(A?A.preset(st&&st.profil||"famille"):[]);
+  var on=blocs.filter(function(b){return b.on&&IC[b.id]}).map(function(b){return b.id});
+  if(on.indexOf("chrono")<0&&on.length<5)on.push("chrono");if(on.indexOf("calendrier")<0&&on.length<5)on.push("calendrier");
+  on=on.slice(0,5);$("racc").style.gridTemplateColumns="repeat("+Math.max(on.length,4)+",minmax(0,1fr))";
+  $("racc").innerHTML=on.map(function(id){var x=IC[id],bd=window.CookFormules?CookFormules.badge(id):"";return '<a href="'+x[2]+'"><span class="r '+x[0]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[1]+'</svg></span>'+x[3]+bd+'</a>'}).join("");
+  $("secRacc").hidden=!on.length;
+  var insp=blocs.filter(function(b){return b.id==="inspiration"})[0];$("secSais").hidden=!!(insp&&!insp.on)}
 
 /* ---------- à consommer vite ---------- */
 function joursRestants(f){if(!f.dlc)return null;var p=f.dlc.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]),t=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((d-t)/864e5)}
@@ -245,10 +269,31 @@ function dessinerSaison(){if(!HAS)return;var S=window.CookSaison;
   $("sais").innerHTML=choix.map(function(r){return '<a class="sais" href="../friscan/#r-'+esc(r.id)+'"><img src="../friscan/'+esc(r.img)+'" alt="" loading="lazy"><b>'+esc(r.n)+'</b></a>'}).join("")||'<p class="vide2">Les idées de saison arrivent bientôt.</p>'}
 
 
-dessinerSoir();dessinerPoss();dessinerSaison();
+dessinerSoir();dessinerPoss();dessinerSaison();dessinerRacc();
+
+/* ---------- partager Cookapli (menu de partage du téléphone, sinon copie du lien) ---------- */
+$("partager").addEventListener("click",function(){var d={title:"Cookapli",text:"De vraies recettes, avec ce que tu as.",url:"https://olivier-max-hub.github.io/cookapli/"};
+  if(navigator.share)navigator.share(d).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(d.url).then(function(){toast("Lien de Cookapli copié")}).catch(function(){});});
+
+/* ---------- coucou du chef, à la première ouverture de la journée (quelques secondes, sans bloquer l'écran) ---------- */
+(function(){var k="cookapli.coucou",j=now.toDateString();if(lg(k,"")===j)return;ls(k,j);
+  var c=document.createElement("div");c.id="coucou";c.setAttribute("role","status");c.innerHTML='<img src="mascotte/pouce.webp" alt="" width="70" height="80"><span>Coucou&nbsp;! Qu\'est-ce qu\'on cuisine aujourd\'hui&nbsp;?</span>';
+  document.body.appendChild(c);setTimeout(function(){c.classList.add("on")},400);setTimeout(function(){c.classList.remove("on");setTimeout(function(){c.remove()},400)},4400)})();
+
+/* ---------- ajout et retrait d'ingrédients à la voix (version gratuite) ---------- */
+window.cookToast=function(m){toast(m)};
+window.cookMajReserves=function(){fridge=lg("friscan.fridge",[]);if(!Array.isArray(fridge))fridge=[];var pl=lg("friscan.placard",null);if(Array.isArray(pl))placard=pl;majNres();dessinerPoss()};
+window.VOIX_HOTE={ecrire:function(S){try{localStorage.setItem("friscan.fridge",JSON.stringify(S.fr));localStorage.setItem("friscan.placard",JSON.stringify(S.pl));localStorage.setItem("friscan.placardQte",JSON.stringify(S.plQ))}catch(e){}window.cookMajReserves()},
+  toast:function(m){toast(m)},guessIng:function(n){return window.cookGuess?window.cookGuess(n):null}};
+window.cookGuess=window.cookGuess||function(t){if(!HAS)return null;var x=nrm(t),best=null,bi=1e9,bl=0;Object.keys(ING).forEach(function(id){if(ING[id].old)return;ING[id].k.forEach(function(k){var p=" "+nrm(k)+" ",i=(" "+x+" ").indexOf(p);if(i>=0&&(i<bi||(i===bi&&p.length>bl))){best=id;bi=i;bl=p.length}})});return best};
+/* micro affiché seulement si le navigateur sait écouter, et masqué sur ordinateur quand aucun micro n'est détecté */
+function montrerMicro(){if(!document.documentElement.classList.contains("voix-ok"))return;var m=$("micv");
+  if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(function(d){m.hidden=!d.some(function(x){return x.kind==="audioinput"})}).catch(function(){m.hidden=false});else m.hidden=false}
+setTimeout(montrerMicro,300);
 if(window.CookBudget)CookBudget.charger().then(function(){dessinerPoss()}).catch(function(){});
 })();
 </script>
+<script src="../friscan/voix.js?v=7"></script>
 <script src="commentaire.js?v=7" data-context="Cookapli · Accueil" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
 </body>

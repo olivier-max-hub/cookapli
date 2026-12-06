@@ -1,5 +1,23 @@
 /* Cookapli — la « coque » commune à toutes les pages (06/12/2026) : barre d'onglets en bas,
    police Nunito, fonds unis (sans papier peint). Onglets : Accueil · Recettes · Réserves (gros bouton, devient « Scanner » sur Mes réserves) · Semaine · Courses. */
+/* Formules (feuille de route, 01/12/2026) : options payantes marquées d'une couronne argent (Cookapli+) ou or (Premium),
+   toujours avec le nom de la formule. Pour l'instant tout reste accessible : la couronne annonce seulement la future formule.
+   CookFormules.badge('planif') → HTML de la pastille ; CookFormules.niveau(id) → 'plus' | 'premium' | ''. */
+(function () {
+  var NIV = { planif: 'plus', equilibre: 'plus', antigaspi: 'plus', batch: 'premium', celebrations: 'premium', voixrecettes: 'premium', partage: 'premium' };
+  var NOM = { plus: 'Cookapli+', premium: 'Premium' };
+  var COU = '<svg class="crs" width="14" height="12" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-2 12H4z" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  function niveau(id) { return NOM[id] ? id : (NIV[id] || ''); }
+  function badge(id) { var n = niveau(id); return n ? '<span class="cr cr-' + n + '" title="Option ' + NOM[n] + ' (pour l’instant accessible à tous)">' + COU + NOM[n] + '</span>' : ''; }
+  if (!document.getElementById('crCss')) {
+    var st = document.createElement('style'); st.id = 'crCss';
+    st.textContent = '.cr{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;white-space:nowrap;border-radius:99px;padding:2px 8px 2px 6px;font-size:.72rem;font-weight:900;line-height:1.3;letter-spacing:0;text-transform:none;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
+      '.cr-plus{background:#eef1f4;color:#39444d;border:1px solid #c9d1d8}.cr-plus .crs{fill:#b7c0c8;stroke:#6f7b85}' +
+      '.cr-premium{background:#fff4cc;color:#5c4300;border:1px solid #ecc94b}.cr-premium .crs{fill:#f2c230;stroke:#a87600}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  window.CookFormules = { niveau: niveau, badge: badge, NOM: NOM };
+})();
 (function () {
   var src = document.currentScript ? document.currentScript.src : location.href;
   function u(p) { return new URL(p, src).href; }
@@ -48,7 +66,7 @@
     '#ckoBar a.mid .rond svg{width:28px;height:28px}' +
     '#ckoBar .pas{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c2410c;color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center}' +
     '#ckoSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e3f0f2;border-radius:22px;padding:4px;margin:12px auto 0;max-width:668px;width:calc(100% - 32px);box-sizing:border-box;font-family:Nunito,"Segoe UI",Arial,sans-serif}' +
-    '#ckoSeg a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none}' +
+    '#ckoSeg a{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:52px;padding:4px 2px;line-height:1.1;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none}' +
     '#ckoSeg a[aria-current="page"]{background:#0f6b78;color:#fff}';
   function monter() {
     if (document.getElementById('ckoBar')) return;
@@ -79,7 +97,8 @@
     if (page === 'semaine') {
       var seg = document.createElement('div'); seg.id = 'ckoSeg'; seg.setAttribute('role', 'navigation'); seg.setAttribute('aria-label', 'Ma semaine');
       var b = /batch\.html/.test(path);
-      seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '>Planificateur</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '>Batch 3 h</a><a href="' + u('../recettes/#equilibre') + '">Ton menu</a>';
+      var cB = CookFormules.badge;
+      seg.innerHTML = '<a href="' + u('planning.html') + '"' + (!b ? ' aria-current="page"' : '') + '><span>Planificateur</span>' + cB('plus') + '</a><a href="' + u('batch.html') + '"' + (b ? ' aria-current="page"' : '') + '><span>Batch 3 h</span>' + cB('premium') + '</a><a href="' + u('../recettes/#equilibre') + '"><span>Ton menu</span>' + cB('plus') + '</a>';
       var h = document.querySelector('header');
       if (h && h.parentNode) h.parentNode.insertBefore(seg, h.nextSibling); else document.body.insertBefore(seg, document.body.firstChild);
     }
