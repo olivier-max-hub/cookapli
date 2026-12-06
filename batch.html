@@ -155,7 +155,7 @@ p{margin:0}
 <script src="../friscan/data.js?v=26"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
-<script src="accueil.js?v=15"></script>
+<script src="accueil.js?v=17"></script>
 <script src="saison.js?v=2"></script>
 <script src="../recettes/calories.js?v=11"></script>
 <script>
@@ -179,7 +179,7 @@ var mois=new Date().getMonth()+1,SAISON=mois>=5&&mois<=9?"ete":"hiver";
 /* ---------- réglages de la semaine ---------- */
 var profil=window.CookAccueil?CookAccueil.lire():null;
 var S=lsGet(KEY,null)||{};
-if(!S.pers)S.pers=profil&&profil.profil==="famille"?4:2;
+if(!S.pers)S.pers=profil&&(profil.famille||profil.profil==="famille")?4:2;
 if(!S.repas)S.repas="diner";
 if(!S.jours)S.jours=5;
 function sauver(){lsSet(KEY,S)}
@@ -223,7 +223,7 @@ function candidat(e){
 function okProfil(c){
   if(c.e.saison!=="tout"&&c.e.saison!==SAISON)return false;
   if(FA.length&&!(window.CookFiltres&&CookFiltres.okTexte(c.texte,FA)))return false;
-  if(profil&&profil.profil==="debutant"&&/difficile/i.test(c.diff))return false;
+  if(window.CookAccueil&&CookAccueil.options().debutant&&/difficile/i.test(c.diff))return false;
   return true}
 function liste(type){return BATCH.filter(function(e){return e.type===type&&e.tenue!=="jourmeme"}).map(candidat).filter(function(c){return c&&okProfil(c)})}
 

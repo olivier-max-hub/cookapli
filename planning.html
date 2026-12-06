@@ -155,7 +155,7 @@ p{margin:0}
 <script src="../friscan/data.js?v=26"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
-<script src="accueil.js?v=15"></script>
+<script src="accueil.js?v=17"></script>
 <script src="saison.js?v=2"></script>
 <script src="../recettes/calories.js?v=11"></script>
 <script>
@@ -185,7 +185,7 @@ function nomPlat(c){return PLATS.filter(function(x){return x[0]===c})[0]}
 
 /* ---------- profil de l'utilisateur : préférences alimentaires et niveau ---------- */
 var FA=window.CookFiltres?CookFiltres.lire():[];
-var prof=window.CookAccueil?CookAccueil.lire():null,DEBUTANT=!!(prof&&prof.profil==="debutant");
+var prof=window.CookAccueil?CookAccueil.lire():null,OPTP=window.CookAccueil?CookAccueil.options():{},DEBUTANT=!!OPTP.debutant;
 if(FA.length){$("filtres").hidden=false;$("filtres").innerHTML="🥗 Recettes proposées : "+esc(CookFiltres.libelle(FA))+" · <a href=\"perso.html\">modifier</a>"}
 
 /* ---------- recettes Cookapli : Livre de recettes + recettes rapides ---------- */
@@ -204,8 +204,8 @@ function nrm(t){return" "+norm(t).replace(/[^a-z0-9]+/g," ").trim()+" "}
 function guess(t){if(!HAS)return null;var txt=nrm(t),best=null,bi=1e9,bl=0;Object.keys(ING).forEach(function(id){ING[id].k.forEach(function(k){var pat=" "+nrm(k).trim()+(k.slice(-1)===" "?" ":"");var i=txt.indexOf(pat);if(i>=0&&(i<bi||(i===bi&&pat.length>bl))){best=id;bi=i;bl=pat.length}})});return best}
 function prixPret(){return!!(window.CookBudget&&CookBudget.pret())}
 function budgetDe(x){try{if(!prixPret())return null;if(x.k==="l")return x.f&&window.CookCalc?CookCalc.budget(x.f,guess):null;return CookBudget.recetteFriscan(x.src,ING)}catch(e){return null}}
-var PETIT_BUDGET=!!(prof&&prof.profil==="antigaspi");
-var EQUILIBRE=!!(prof&&prof.profil==="equilibre");
+var PETIT_BUDGET=!!OPTP.budget;
+var EQUILIBRE=!!OPTP.equilibre;
 function okLivre(r){if(DEBUTANT&&r.f&&r.f.m&&/difficile/i.test(r.f.m.diff||""))return false;if(!FA.length)return true;if(!window.CookFiltres)return true;return CookFiltres.okTexte(r.f?CookFiltres.texteFiche(r.n,r.f,r.t):null,FA)}
 var RAPIDES=(HAS&&typeof RECETTES!=="undefined"?RECETTES:[]).filter(function(r){return r.ok}).map(function(r){var g=groupe(r.cat)||"plat",kc=0;
   try{if(window.CookBudget&&CookBudget.kcalFriscan)kc=CookBudget.kcalFriscan(r,ING)||0}catch(e){}

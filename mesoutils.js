@@ -1,4 +1,4 @@
-/* Cookapli — « Mes outils » : profil, outils du profil, autres outils, régime et allergies.
+/* Cookapli — « Mes outils » : profil de base + options, outils de l'accueil, autres outils, régime et allergies.
    Utilisé par perso.html et par la dernière page de la glisse de l'accueil.
    CookMesOutils.monter(conteneur, { change: fn(type), voir: fn }) */
 (function () {
@@ -17,7 +17,7 @@
   var CSS = '.mo h2{margin:0 0 8px;font-size:1.25rem;color:#0b4f59;font-weight:900}.mo section{margin:0 0 14px;background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(15,107,120,.1);padding:14px}' +
     '.mo-chips{display:flex;flex-wrap:wrap;gap:8px}.mo-chip{border:2px solid #e3f6f8;background:#e3f6f8;color:#0b4f59;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;min-height:44px}' +
     '.mo-chip[aria-pressed="true"]{background:#0f6b78;border-color:#0f6b78;color:#fff}' +
-    '.mo-cr{display:block;margin:2px 0 1px}.mo-bientot .mo-l{cursor:default;opacity:.85}.mo-soon{flex:none;background:#0f6b78;color:#fff;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:800}' +
+    '.mo-base{display:flex;align-items:center;gap:12px;background:#e3f6f8;border:2px solid #0f6b78;border-radius:16px;padding:10px 12px}.mo-base .mo-t b{color:#0b4f59}.mo-actif{flex:none;background:#0f6b78;color:#fff;border-radius:99px;padding:4px 12px;font-size:.85rem;font-weight:900}.mo-note{margin:10px 2px 2px;color:#3d5559;font-weight:700;font-size:.92rem}.mo-cr{display:block;margin:2px 0 1px}.mo-bientot .mo-l{cursor:default;opacity:.85}.mo-soon{flex:none;background:#0f6b78;color:#fff;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:800}' +
     '.mo-list{list-style:none;margin:0;padding:0 2px;display:flex;flex-direction:column}.mo-list li{border-bottom:1px solid rgba(15,107,120,.14)}.mo-list li:last-child{border-bottom:0}' +
     '.mo-l{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}.mo-i{flex:none;width:28px;text-align:center;font-size:1.25rem;line-height:1}' +
     '.mo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.mo-t b{font-size:1.05rem;font-weight:800;color:#0b4f59;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -47,45 +47,46 @@
     opt = opt || {}; style();
     var A = window.CookAccueil, F = window.CookFiltres; if (!A || !box) return;
     /* rien n'est enregistré tant que l'utilisateur n'a rien touché : la vitrine reste la vitrine */
-    var lu = A.lire(), vierge = !lu || (lu.profil === 'tout' && !lu.perso);
-    var s = vierge ? { v: 1, profil: 'famille', perso: false, blocs: A.preset('famille'), connus: A.BLOCS.map(function (b) { return b.id; }) } : lu;
+    var lu = A.lire(), vierge = !lu || !lu.choisi;
+    var s = vierge ? A.neuf({}) : lu; if (vierge) s.choisi = false;
     box.classList.add('mo'); box.innerHTML = '';
-    var sp = el('section', null, '<h2>Ton profil</h2><div class="mo-chips" role="group" aria-label="Profil"></div>'),
-      so = el('section', null, '<h2>Les outils par défaut de ton profil</h2><ul class="mo-list"></ul>'),
+    var sp = el('section', null, '<h2>Choisis tes options personnalisées</h2><div class="mo-base"><span class="mo-i" aria-hidden="true">🍽️</span><span class="mo-t"><b>Profil de base</b><small>Tous les outils essentiels, pour tout le monde</small></span><span class="mo-actif">Actif</span></div><p class="mo-note">Ajoute les options qui te ressemblent. Tu peux en cocher plusieurs.</p><ul class="mo-list"></ul>'),
+      so = el('section', null, '<h2>Les outils de ton accueil</h2><ul class="mo-list"></ul>'),
       sa = el('section', null, '<h2>Les autres outils pour t\'aider</h2><ul class="mo-list"></ul>'),
       sb = el('section', null, '<h2>Bientôt disponible</h2><ul class="mo-list mo-bientot"></ul>'),
       sf = el('section', null, '<h2>Régime et allergies</h2><ul class="mo-list"></ul><p class="mo-avert"><b>⚠️ Allergies :</b> Cookapli repère les ingrédients des recettes, mais ne connaît pas la composition exacte des produits que tu achètes (traces, bouillons, sauces…). Vérifie toujours les étiquettes.</p>'),
       bt = el('div', 'mo-btns');
     [sp, so, sa, sb, sf, bt].forEach(function (x) { box.appendChild(x); });
     function signal(k) { if (opt.change) opt.change(k); }
+    var ICO = { debutant: '👶', budget: '💶', equilibre: '⚖️' };
     function dessiner() {
-      var P = sp.querySelector('.mo-chips'); P.textContent = '';
-      A.PROFILS.filter(function (p) { return p.id !== 'tout'; }).forEach(function (p) {
-        var on = !vierge && p.id === s.profil, b = el('button', 'mo-chip'); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.textContent = p.n + (on && s.perso ? ' (modifié)' : '');
-        b.onclick = function () { if (on && !s.perso) return; var avant = JSON.stringify(s); s = A.choisirProfil(p.id); vierge = false; dessiner();
-          toast("C'est noté. Ton accueil te ressemble", function () { s = JSON.parse(avant); A.ecrire(s); dessiner(); signal('profil'); }); signal('profil'); };
-        P.appendChild(b);
+      var P = sp.querySelector('ul'); P.textContent = '';
+      A.OPTIONS.forEach(function (o) {
+        P.appendChild(ligne(ICO[o.id] || '•', o.n, o.sub, !!s.options[o.id], function (v) {
+          var avant = JSON.stringify(s); s.options[o.id] = v; s.choisi = true; vierge = false;
+          if (!s.perso) s.blocs = A.preset('base', s.options); A.ecrire(s); dessiner();
+          toast(v ? 'Option « ' + o.n + ' » ajoutée' : 'Option « ' + o.n + ' » retirée', function () { s = JSON.parse(avant); A.ecrire(s); dessiner(); signal('profil'); }); signal('profil');
+        }));
       });
-      var note = sp.querySelector('.mo-note'); if (vierge && !note) { note = el('p', 'mo-note', 'Choisis le profil qui te ressemble, puis ajuste tes outils.'); sp.insertBefore(note, P); } else if (!vierge && note) note.remove();
-      var prof = A.profil(s.profil).blocs, BP = so.querySelector('ul'), BA = sa.querySelector('ul'); BP.textContent = ''; BA.textContent = '';
+      var prof = A.preset('base', s.options).filter(function (x) { return x.on; }).map(function (x) { return x.id; }), BP = so.querySelector('ul'), BA = sa.querySelector('ul'); BP.textContent = ''; BA.textContent = '';
       var BB = sb.querySelector('ul'); BB.textContent = '';
       A.BLOCS.filter(function (b) { return b.bientot; }).forEach(function (b) { var o = OUTILS[b.id]; if (!o) return;
         var li = el('li'), l = el('div', 'mo-l', '<span class="mo-i" aria-hidden="true"></span><span class="mo-t"><b></b><small></small></span><span class="mo-soon">Bientôt</span>');
         l.querySelector('.mo-i').innerHTML = o[0]; l.querySelector('b').textContent = o[1]; l.querySelector('small').textContent = o[2]; couronne(l, b.id); li.appendChild(l); BB.appendChild(li); });
       sb.hidden = !BB.children.length;
       s.blocs.forEach(function (x) { var o = OUTILS[x.id], bx = A.bloc(x.id); if (!o || (bx && bx.bientot)) return;
-        (prof.indexOf(x.id) >= 0 ? BP : BA).appendChild(ligne(o[0], o[1], o[2], x.on, function (v) { x.on = v; s.perso = true; vierge = false; A.ecrire(s); toast("C'est noté. Ton accueil te ressemble"); signal('outil'); }, x.id));
+        (prof.indexOf(x.id) >= 0 ? BP : BA).appendChild(ligne(o[0], o[1], o[2], x.on, function (v) { x.on = v; s.perso = true; s.choisi = true; vierge = false; A.ecrire(s); toast("C'est noté. Ton accueil te ressemble"); signal('outil'); }, x.id));
       });
       sa.hidden = !BA.children.length;
     }
     function filtres() { if (!F) { sf.hidden = true; return; } var ul = sf.querySelector('ul'), f = F.lire(); ul.textContent = '';
       F.LISTE.forEach(function (x) { ul.appendChild(ligne(ICF[x.id] || '•', x.n, x.d, f.indexOf(x.id) >= 0, function (v) { f = F.lire().filter(function (i) { return i !== x.id; }); if (v) f.push(x.id); F.ecrire(f); toast("C'est noté. Les propositions te ressemblent"); signal('filtre'); })); });
     }
-    var voir = el('a', 'mo-btn', 'Voir mon profil personnalisé'); voir.href = './';
+    var voir = el('a', 'mo-btn', 'Voir mon accueil'); voir.href = './';
     if (opt.voir) voir.onclick = function (e) { e.preventDefault(); opt.voir(); };
-    var reset = el('button', 'mo-btn alt', 'Réinitialiser les outils du profil'); reset.type = 'button';
-    reset.onclick = function () { var avant = JSON.stringify(s); s = A.choisirProfil(s.profil === 'tout' ? 'famille' : s.profil); dessiner();
-      toast('Les outils du profil sont rétablis', function () { s = JSON.parse(avant); A.ecrire(s); dessiner(); signal('outil'); }); signal('outil'); };
+    var reset = el('button', 'mo-btn alt', 'Réinitialiser les outils de mon accueil'); reset.type = 'button';
+    reset.onclick = function () { var avant = JSON.stringify(s); s = A.neuf(s.options); A.ecrire(s); vierge = false; dessiner();
+      toast('Les outils de ton accueil sont rétablis', function () { s = JSON.parse(avant); A.ecrire(s); dessiner(); signal('outil'); }); signal('outil'); };
     bt.appendChild(voir); bt.appendChild(reset);
     var vit = el('a', 'mo-vit', '👀 Revoir la présentation de Cookapli'); vit.href = 'presentation.html?vitrine=1'; bt.appendChild(vit);
     dessiner(); filtres();

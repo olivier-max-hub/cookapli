@@ -114,7 +114,7 @@ footer a{font-weight:800}
       <li><b>Avec ce que tu as</b> : dis-nous ce qu'il y a dans ton frigo</li>
       <li><b>Ta semaine prête</b> : planificateur, batch cooking 3 h, courses auto</li>
     </ul>
-    <div class="btns"><a class="btn" href="perso.html">Choisir mon profil</a><a class="btn alt" href="presentation.html?vitrine=1">Découvrir Cookapli</a></div>
+    <div class="btns"><a class="btn" href="perso.html">Choisir mes options</a><a class="btn alt" href="presentation.html?vitrine=1">Découvrir Cookapli</a></div>
   </section>
   <section aria-label="Ce soir"><div id="soir"></div></section>
 
@@ -138,7 +138,7 @@ footer a{font-weight:800}
   <footer>
     <span>Cookapli ne propose que des recettes réelles, testées en cuisine.</span>
     <a href="presentation.html?vitrine=1">Découvrir Cookapli en images</a>
-    <span>Cookapli · version 124</span>
+    <span>Cookapli · version 125</span>
   </footer>
 </div></main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -146,7 +146,7 @@ footer a{font-weight:800}
 <script src="../friscan/data.js?v=24"></script>
 <script src="budget.js?v=3"></script>
 <script src="filtres.js?v=3"></script>
-<script src="accueil.js?v=16"></script>
+<script src="accueil.js?v=17"></script>
 <script src="saison.js?v=2"></script>
 <script src="onglets.js?v=8"></script>
 <script src="../friscan/qte.js?v=2"></script>
@@ -165,10 +165,10 @@ var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 var now=new Date(),jour=(now.getDay()+6)%7;
 
 /* ---------- en-tête ---------- */
-var st=window.CookAccueil?CookAccueil.lire():null,prof=st&&st.profil&&st.profil!=="tout"&&window.CookAccueil?CookAccueil.profil(st.profil):null;
+var st=window.CookAccueil?CookAccueil.lire():null,OPT=window.CookAccueil?CookAccueil.options():{},optN=window.CookAccueil?CookAccueil.OPTIONS.filter(function(o){return OPT[o.id]}).map(function(o){return o.n}):[];
 var h=now.getHours(),salut=h<5?"Bonsoir":h<18?"Bonjour":"Bonsoir";
-if(!st||(st.profil==="tout"&&!st.perso))$("bienv").hidden=false;
-$("sousTitre").textContent=salut+" · "+JOURS[now.getDay()].replace(/^./,function(c){return c.toUpperCase()})+(prof?" · "+prof.n:"");
+if(!st||!st.choisi)$("bienv").hidden=false;
+$("sousTitre").textContent=salut+" · "+JOURS[now.getDay()].replace(/^./,function(c){return c.toUpperCase()})+(optN.length?" · "+optN.join(", "):"");
 
 /* ---------- réserves ---------- */
 var fridge=lg("friscan.fridge",[]);if(!Array.isArray(fridge))fridge=[];
@@ -233,11 +233,12 @@ function dessinerPoss(){var el=$("poss");if(!HAS){el.innerHTML="";return}
   if(!liste.length){el.innerHTML='<div class="card vide2">Pas encore de recette complète avec tes réserves. <a href="../friscan/#presque">Voir les recettes presque prêtes</a></div>';return}
   el.innerHTML='<div class="grid2">'+liste.map(function(x){var r=x.r;return '<a class="card rc" href="../friscan/#r-'+esc(r.id)+'">'+img(r)+'<span class="tx"><b>'+esc(r.n)+'</b><span class="pills">'+pills(r)+'</span><span class="'+(x.miss?"ko":"ok")+'">'+(x.miss?"Il manque 1 ingrédient":x.urg?"Finit un produit à consommer vite":"Tout est dans tes réserves")+'</span></span></a>'}).join("")+'</div>'}
 
-/* ordre des recettes (feuille de route, 26/11) : ce qui finit un produit urgent, puis la saison, puis le tri du profil
-   (Petit budget = la moins chère d'abord, Équilibre alimentaire = la moins calorique d'abord, sinon au hasard) */
-function trier(L){var S=window.CookSaison,pid=st&&st.profil;
-  var cle=function(r){try{if(pid==="antigaspi"){var b=CookBudget.pret()&&CookBudget.recetteFriscan(r,ING);return b?b.pp:99}if(pid==="equilibre")return CookBudget.kcalFriscan(r,ING)||9999}catch(e){}return 0};
-  return melange(L.slice()).map(function(x){return{x:x,u:x.urg?0:1,s:S&&S.ok(S.texteRapide(x.r,ING))?0:1,k:cle(x.r)}}).sort(function(a,b){return a.u-b.u||a.s-b.s||a.k-b.k}).map(function(o){return o.x})}
+/* ordre des recettes (feuille de route, 26/11) : ce qui finit un produit urgent, puis la saison, puis les options
+   (Petit budget = la moins chère d'abord, puis Équilibre alimentaire = la moins calorique d'abord, sinon au hasard) */
+function trier(L){var S=window.CookSaison;
+  var cle=function(r){try{if(OPT.budget){var b=CookBudget.pret()&&CookBudget.recetteFriscan(r,ING);return b?b.pp:99}}catch(e){}return 0};
+  var kc=function(r){try{if(OPT.equilibre)return CookBudget.kcalFriscan(r,ING)||9999}catch(e){}return 0};
+  return melange(L.slice()).map(function(x){return{x:x,u:x.urg?0:1,s:S&&S.ok(S.texteRapide(x.r,ING))?0:1,k:cle(x.r),c:kc(x.r)}}).sort(function(a,b){return a.u-b.u||a.s-b.s||a.k-b.k||a.c-b.c}).map(function(o){return o.x})}
 
 /* ---------- tes raccourcis : les outils de ton profil (5 au plus), avec la couronne des futures formules ---------- */
 function dessinerRacc(){var IC={planif:['','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>','planning.html','Planificateur'],
@@ -245,7 +246,7 @@ function dessinerRacc(){var IC={planif:['','<rect x="4" y="5" width="16" height=
   chrono:['o','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>','../friscan/#chrono','Max 30 min'],
   equilibre:['g','<path d="M5 12h3l2-5 4 10 2-5h3"/>','../recettes/#equilibre','Ton menu'],
   calendrier:['o','<path d="M12 21c-5-2-8-6-8-11a8 8 0 0116 0c0 5-3 9-8 11z"/><path d="M12 21V9"/>','saisons.html','Saisons']};
-  var A=window.CookAccueil,blocs=st&&st.blocs?st.blocs:(A?A.preset(st&&st.profil||"famille"):[]);
+  var A=window.CookAccueil,blocs=st&&st.blocs?st.blocs:(A?A.preset("base",OPT):[]);
   var on=blocs.filter(function(b){return b.on&&IC[b.id]}).map(function(b){return b.id});
   if(on.indexOf("chrono")<0&&on.length<5)on.push("chrono");if(on.indexOf("calendrier")<0&&on.length<5)on.push("calendrier");
   on=on.slice(0,5);$("racc").style.gridTemplateColumns="repeat("+Math.max(on.length,4)+",minmax(0,1fr))";
