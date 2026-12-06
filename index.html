@@ -86,6 +86,10 @@ footer a{font-weight:800}
 #coucou{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:6px 16px 6px 8px;box-shadow:0 10px 28px rgba(0,0,0,.2);font-weight:900;color:var(--deep);opacity:0;transition:opacity .3s,transform .3s;z-index:45;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 #coucou.on{opacity:1;transform:translate(-50%,0)}#coucou img{width:56px;height:auto}
 @media (prefers-reduced-motion:reduce){#coucou{transition:none}}
+/* 06/12/2026 : liens Planificateur · Batch 3 h · Ton menu au style du sélecteur des pages Semaine */
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e3f0f2;border-radius:22px;padding:4px}
+.seg3 a{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;min-height:56px;padding:4px 2px;border-radius:19px;color:#0b4f59;font-weight:800;font-size:.95rem;text-decoration:none;line-height:1.1;text-align:center}
+.seg3 a:active{background:#0f6b78;color:#fff}
 /* 06/12/2026 : couronnes dans les boutons de « Rien de prévu ce soir » et posées sur les ronds des raccourcis */
 .btns2{display:grid;gap:8px}
 .btns2 .btn{justify-content:space-between;gap:10px;padding:0 10px 0 18px;min-height:48px}
@@ -147,7 +151,7 @@ footer a{font-weight:800}
   <footer>
     <span>Cookapli ne propose que des recettes réelles, testées en cuisine.</span>
     <a href="presentation.html?vitrine=1">Découvrir Cookapli en images</a>
-    <span>Cookapli · version 129</span>
+    <span>Cookapli · version 130</span>
   </footer>
 </div></main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -224,7 +228,7 @@ function ceSoir(){var P=lg("cookapli.planning",null),x=P&&P.j&&P.j[jour]&&P.j[jo
       return{n:r2?r2.n:null,nk:nk,r:r2,url:"batch.html",st:jour<=1?"Batch : au frigo, à réchauffer":"Batch : sorti du congélateur hier soir ?",cls:jour<=1?"":"cong"}}}}
   return null}
 function dessinerSoir(){var s=ceSoir(),el=$("soir");
-  if(!s){el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu ce soir</b><p>Prépare ta semaine pour que le repas soit prêt, ou cuisine avec ce que tu as.</p><div class="btns2"><a class="btn" href="planning.html"><span>Planifier ma semaine</span>'+(window.CookFormules?CookFormules.badge("plus"):"")+'</a><a class="btn alt" href="batch.html"><span>Batch cooking 3 h</span>'+(window.CookFormules?CookFormules.badge("premium"):"")+'</a></div></div>';return}
+  if(!s){el.innerHTML='<div class="card soir vide"><b style="font-size:1.2rem">Rien de prévu ce soir</b><p>Prépare ta semaine pour que le repas soit prêt, ou cuisine avec ce que tu as.</p><nav class="seg3" aria-label="Préparer ta semaine"><a href="planning.html">Planificateur'+(window.CookFormules?CookFormules.badge("plus"):"")+'</a><a href="batch.html">Batch 3 h'+(window.CookFormules?CookFormules.badge("premium"):"")+'</a><a href="../recettes/#equilibre">Ton menu'+(window.CookFormules?CookFormules.badge("plus"):"")+'</a></nav></div>';return}
   var nom=s.n;
   if(!nom&&s.nk){nom="Ton plat batch";fetch("batch.json?v=2").then(function(r){return r.json()}).then(function(j){var e=(j.recettes||[]).filter(function(e){return norm(e.n)===s.nk})[0];if(e){var b=el.querySelector("b");if(b)b.textContent=e.n}}).catch(function(){})}
   el.innerHTML='<a class="card soir" href="'+esc(s.url)+'">'+(s.r&&s.r.img?'<img class="ph" src="../friscan/'+esc(s.r.img)+'" alt="">':'<span class="ph" aria-hidden="true">'+esc(s.r&&s.r.e||"🍲")+'</span>')+'<span style="min-width:0"><span class="k">Ce soir</span><b>'+esc(nom)+'</b><span class="st '+s.cls+'">'+esc(s.st)+'</span></span></a>'}
